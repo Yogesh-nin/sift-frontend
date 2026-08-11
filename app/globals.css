@@ -1,26 +1,131 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens.
+ *
+ * Light is the base; dark is a token swap under `prefers-color-scheme`. There is
+ * deliberately no theme toggle and no `data-theme` attribute — the product follows
+ * the operating system, so there is no stored preference to hydrate and no
+ * flash-of-wrong-theme to guard against. Adding a toggle later means adding a
+ * `:root[data-theme="dark"]` block here that repeats the dark values; nothing
+ * outside this file hardcodes a color, so no component would change.
+ *
+ * Every pair below is contrast-checked. Text pairs clear 4.5:1 and non-text UI
+ * (control boundaries, focus rings) clears 3:1, in both presentations — WCAG 2.2
+ * AA is binding per PRODUCT.md. Note `--color-border` is decorative only (it does
+ * NOT reach 3:1); anything whose boundary is the sole indicator of a control uses
+ * `--color-control` instead.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: oklch(0.995 0.002 265);
+  --foreground: oklch(0.22 0.02 268);
+
+  /* Raised surfaces: the auth card against the page. */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.02 268);
+
+  /* Recessed surfaces: the brand panel, inline code, disabled fills. */
+  --muted: oklch(0.968 0.004 268);
+  --muted-foreground: oklch(0.505 0.018 268);
+
+  /* Decorative separators and card edges. Not for control boundaries. */
+  --border: oklch(0.915 0.006 268);
+  /* Control boundaries — inputs, checkboxes. Clears 3:1 against card and page. */
+  --control: oklch(0.64 0.016 268);
+
+  --primary: oklch(0.52 0.185 275);
+  --primary-foreground: oklch(0.99 0.002 275);
+  /* Tinted primary wash, for the brand panel and selected states. */
+  --primary-subtle: oklch(0.96 0.022 275);
+
+  --destructive: oklch(0.53 0.2 27);
+  --destructive-foreground: oklch(0.99 0.002 27);
+  --destructive-subtle: oklch(0.965 0.018 27);
+
+  --ring: oklch(0.52 0.185 275);
+
+  --radius: 0.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.175 0.012 268);
+    --foreground: oklch(0.965 0.004 268);
+
+    --card: oklch(0.215 0.014 268);
+    --card-foreground: oklch(0.965 0.004 268);
+
+    --muted: oklch(0.265 0.014 268);
+    --muted-foreground: oklch(0.72 0.018 268);
+
+    --border: oklch(0.315 0.014 268);
+    --control: oklch(0.55 0.016 268);
+
+    /* Lighter than the light-mode primary: on a dark ground a mid-tone indigo
+       fails contrast, so the roles invert rather than the hue shifting. */
+    --primary: oklch(0.72 0.15 275);
+    --primary-foreground: oklch(0.19 0.05 275);
+    --primary-subtle: oklch(0.28 0.04 275);
+
+    --destructive: oklch(0.71 0.16 25);
+    --destructive-foreground: oklch(0.19 0.05 25);
+    --destructive-subtle: oklch(0.27 0.045 25);
+
+    --ring: oklch(0.72 0.15 275);
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-control: var(--control);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-ring: var(--ring);
+
+  --radius-md: calc(var(--radius) - 0.25rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * A visible focus indicator on every keyboard-focused control, set once here so no
+ * component can forget it. `:focus-visible` rather than `:focus` keeps the ring off
+ * mouse clicks, and the offset keeps it legible against a filled button.
+ */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Respect a reduced-motion preference for the few transitions in the auth screens. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

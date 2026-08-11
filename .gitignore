@@ -32,6 +32,13 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/.playwright/
 
 # vercel
 .vercel
@@ -39,3 +46,27 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# claude code — shared config (.claude/settings.json) and any hand-written project
+# skills are committed on purpose. Per-machine overrides are not.
+.claude/settings.local.json
+
+# impeccable, the skill itself — vendored third-party tooling (~3.3MB, 100+ bundled
+# .mjs/.js files), reinstallable with `npx impeccable install`. Committing it would
+# make every version bump a multi-MB diff of generated code. The *outputs* we care
+# about — PRODUCT.md and DESIGN.md at the repo root — are committed.
+.claude/skills/impeccable/
+
+# impeccable, runtime state — live-mode sessions, locks, previews, injected-script
+# journal, absolute machine paths. config.json is real project config, so keep it.
+.impeccable/live/*
+!.impeccable/live/config.json
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json
+PRODUCT.md
+
+# editors
+.vscode/
+.idea/
+*.swp

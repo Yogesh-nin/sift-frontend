@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sift — Frontend
 
-## Getting Started
+Next.js frontend for Sift, a multi-tenant AI knowledge base. Talks to the [Sift
+backend](../backend) over HTTP only; they are separate repos.
 
-First, run the development server:
+Project memory and conventions live in [`CLAUDE.md`](CLAUDE.md) — read that before
+building a screen. The backend's auth model is mirrored in [`docs/auth.md`](docs/auth.md).
+
+## Status
+
+Skeleton only. The app boots, and `/` health-checks the backend. No product screens are
+built yet — see the screen-by-endpoint tracking table in `CLAUDE.md` for what is unblocked.
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # defaults already point at a local backend
+npm run dev                  # http://localhost:3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The backend must be running separately on port 3000 (`npm run start:dev` in `../backend`)
+for the health check on `/` to go green. **Ports differ on purpose** — both default to 3000,
+so this app is pinned to 3001.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server on port 3001 |
+| `npm run build` | Production build |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint |
+| `npm run test:e2e` | Playwright (starts or reuses the dev server) |
 
-## Learn More
+## Layout
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/          # App Router routes; providers.tsx holds the React Query client
+lib/          # api-client.ts, auth.ts, api-types.ts, query-keys.ts, hooks/
+test/e2e/     # Playwright specs, one per screen area
+docs/         # copies of the backend's auth.md and roadmap.md
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Two things to know before contributing
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Roles are per-organization, not global.** There is no "current user role" — only a role
+*in a given org*. Every org-scoped route carries `:orgId` in the URL, and every data hook
+takes `orgId` as an explicit argument. Switching orgs is a navigation, not a state change.
 
-## Deploy on Vercel
+**Role-based UI is a convenience, not security.** The backend re-verifies membership and
+role on every request. Hiding a button is not a check.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Known gap
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The backend has not enabled CORS, so browser-side calls to it will fail until it does.
+Server Components can reach it (that is how `/`'s health check works). This needs fixing in
+the backend repo before the auth screens can work.
