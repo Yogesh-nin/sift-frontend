@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
-import { OrgLandingStub } from "@/components/orgs/org-landing-stub";
+import { AppShell } from "@/components/app/app-shell";
+import { OrgsScreen } from "@/components/orgs/orgs-screen";
 
 export const metadata: Metadata = {
   title: "Organizations · Sift",
+  robots: { index: false, follow: false },
 };
 
 /**
- * Placeholder for the org switcher — see `OrgLandingStub`. It only exists so
- * signing in lands somewhere real; the actual screen is still on the list in
- * CLAUDE.md.
+ * Where signing in lands (`POST_AUTH_DESTINATION`).
+ *
+ * No `orgId`: this screen is *about* choosing one, so the shell renders without
+ * the switcher.
  */
 export default function OrgsPage() {
-  return <OrgLandingStub />;
+  return (
+    <AppShell>
+      <OrgsScreen />
+    </AppShell>
+  );
 }

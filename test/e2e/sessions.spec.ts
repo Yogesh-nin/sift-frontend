@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { FAKE_REFRESH_TOKEN, seedSession, storedTokens } from "./support/auth";
+import {
+  FAKE_REFRESH_TOKEN,
+  mockOrgsLanding,
+  seedSession,
+  signOutFromMenu,
+  storedTokens,
+} from "./support/auth";
 
 const HOUR = 3_600_000;
 
@@ -174,6 +180,7 @@ test.describe("signing out", () => {
           email: "alice@example.com",
           name: "Alice",
           createdAt: "2026-01-01T00:00:00.000Z",
+          emailVerified: true,
           memberships: [],
         },
       }),
@@ -184,8 +191,9 @@ test.describe("signing out", () => {
       route.fulfill({ status: 204, body: "" }),
     );
 
+    await mockOrgsLanding(page, { orgs: [] });
     await page.goto("/orgs");
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await signOutFromMenu(page);
 
     // Clearing first would strand a live session on the server with nothing left
     // to kill it with.
@@ -207,14 +215,16 @@ test.describe("signing out", () => {
           email: "alice@example.com",
           name: "Alice",
           createdAt: "2026-01-01T00:00:00.000Z",
+          emailVerified: true,
           memberships: [],
         },
       }),
     );
     await page.route("**/api/v1/auth/logout", (route) => route.abort("failed"));
 
+    await mockOrgsLanding(page, { orgs: [] });
     await page.goto("/orgs");
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await signOutFromMenu(page);
 
     // Refusing to sign out would trap someone offline in a session they asked to
     // leave — and the token they keep is one they already had.

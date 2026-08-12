@@ -25,15 +25,31 @@ const STORAGE = {
   expiresAt: "sift.expiresAt",
 } as const;
 
+export const ORG_ID = "org-1";
+export const ORG_NAME = "Alice's Organization";
+
 export const CURRENT_USER = {
   id: "user-1",
   email: "alice@example.com",
   name: "Alice",
   createdAt: "2026-01-01T00:00:00.000Z",
-  memberships: [
-    { role: "OWNER", org: { id: "org-1", name: "Alice's Organization" } },
-  ],
+  // Added when the backend gained email verification (M1.9). Defaulting the
+  // fixture to `true` keeps the confirm-your-email banner out of every unrelated
+  // spec; `verify-email.spec.ts` overrides it to exercise the other case.
+  emailVerified: true,
+  memberships: [{ role: "OWNER", org: { id: ORG_ID, name: ORG_NAME } }],
 };
+
+/** `GET /orgs` — the same org as the membership above, with its timestamps. */
+export const MY_ORGS = [
+  {
+    id: ORG_ID,
+    name: ORG_NAME,
+    createdAt: CURRENT_USER.createdAt,
+    updatedAt: CURRENT_USER.createdAt,
+    role: "OWNER",
+  },
+];
 
 export function authResponse(overrides: Partial<Record<string, unknown>> = {}) {
   return {
@@ -57,6 +73,41 @@ export async function mockCurrentUser(page: Page) {
   await page.route("**/api/v1/auth/me", (route) =>
     route.fulfill({ json: CURRENT_USER }),
   );
+}
+
+/**
+ * The two calls `/orgs` makes beyond `/auth/me`.
+ *
+ * `**​/api/v1/orgs` matches the list exactly — a `/orgs/**` pattern does *not*
+ * match it, which is why they are separate routes rather than one glob.
+ */
+export async function mockOrgsLanding(
+  page: Page,
+  { orgs = MY_ORGS, invitations = [] as unknown[] } = {},
+) {
+  await page.route("**/api/v1/orgs", (route) => route.fulfill({ json: orgs }));
+  await page.route("**/api/v1/orgs/invitations/mine", (route) =>
+    route.fulfill({ json: invitations }),
+  );
+}
+
+/**
+ * Opens the account menu and signs out.
+ *
+ * The control is a `menuitem` inside a Radix dropdown, not a bare button — a
+ * spec that looked for a button would fail for the right reason but say the
+ * wrong thing about why.
+ */
+export async function signOutFromMenu(page: Page) {
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+}
+
+/** Asserts the account menu shows this address — i.e. `/auth/me` was answered. */
+export async function expectSignedInAs(page: Page, email: string) {
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menu").getByText(email).waitFor();
+  await page.keyboard.press("Escape");
 }
 
 /** A successful signup or login, plus the follow-up calls those screens make. */

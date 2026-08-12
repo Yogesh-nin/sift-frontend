@@ -18,11 +18,14 @@ import type { AuthErrorMessage } from "@/lib/auth-errors";
  */
 export function LoginScreen({
   notice,
+  nextPath,
 }: {
   /** A message from elsewhere — currently only a failed Google round trip. */
   notice?: AuthErrorMessage | null;
+  /** Validated internal path to land on after signing in, if one was passed. */
+  nextPath?: string | null;
 }) {
-  const model = useLoginForm();
+  const model = useLoginForm(nextPath);
 
   return (
     <>

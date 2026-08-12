@@ -145,8 +145,8 @@ scratch, or by signing in with Google, which cannot carry the token through the 
 redirect. You now own an organization of your own and the invitation is still pending.
 
 ```
-GET  /orgs/invitations/mine                      (authenticated)
-POST /orgs/invitations/:invitationId/accept      (authenticated)
+GET  /orgs/invitations/mine                      (authenticated, verified email)
+POST /orgs/invitations/:invitationId/accept      (authenticated, verified email)
 ```
 
 The listing returns the inviting org and who invited you. It **does not return the token** —
@@ -155,6 +155,15 @@ bearer credential into response logs and browser history for nothing. Redeeming 
 safe for the same reason redeeming by token is: the token was never what authorized it. The
 email check in `assertInvitationUsable` is, and it applies identically to both. Somebody
 else's invitation id is a `403`.
+
+**Both of these require a confirmed email address**, and that requirement is what makes the
+paragraph above true. These two routes authorize purely on "this invitation was addressed to
+you" — so until the address is proven, they would be comparing one string the caller typed
+against another. Anyone could register a colleague's email, list their pending invitations,
+and accept one. See [Confirming your email address](#confirming-your-email-address).
+
+The token form of accept needs no verification: holding a token that was mailed to the
+address *is* the proof, and redeeming one marks the account verified on the way through.
 
 ---
 
@@ -364,6 +373,128 @@ Discover what you can act on with `GET /auth/me`, which returns your memberships
 
 ---
 
+## Confirming your email address
+
+`users.emailVerifiedAt` records when an address was actually **proven** to belong to an
+account — as opposed to merely typed into a form. `GET /auth/me` reports it as
+`emailVerified`.
+
+### Why it exists
+
+Anyone can sign up with anyone's email. Nothing stops that, and nothing should — the
+interesting question is what the address is then *worth*. Before verification the answer was
+"quite a lot", because two routes authorize purely on it:
+
+```
+1. Acme invites victim@acme.com as ADMIN. The link goes to the real inbox.
+2. Attacker signs up as victim@acme.com. Succeeds — nothing checks the inbox.
+3. Attacker calls GET /orgs/invitations/mine       → the invitation is listed.
+4. Attacker calls POST /orgs/invitations/:id/accept → they are now an ADMIN of Acme.
+```
+
+The email comparison in `assertInvitationUsable` was doing exactly what it claimed. It was
+comparing the attacker's string to the attacker's string.
+
+### Three ways to become verified
+
+| How | Why it counts as proof |
+|---|---|
+| Click the link in the confirmation email | The obvious one |
+| Sign up with an `invitationToken` | That token was delivered to the address; holding it means reading the inbox |
+| Sign in with Google | Google asserts the address, and `GoogleStrategy` rejects any profile whose `email_verified` is not true |
+
+So the only accounts that start unverified are plain email/password signups — and they get a
+link automatically.
+
+```
+POST /auth/verify-email          { token }     public, single-use, 24h
+POST /auth/verify-email/resend                 authenticated, 60s cooldown
+```
+
+Unknown, expired, and already-spent tokens all answer with the same `400` and the same
+message: the remedy is identical in every case, and the differences are only useful to
+someone probing. Only the SHA-256 of the token is stored, so a database leak yields nothing
+redeemable.
+
+### The token never comes back over the API
+
+This is the part worth understanding, because the obvious shortcut breaks the feature
+entirely. There is no mail provider yet, and invitations already return their token directly
+in the API response as a stand-in for sending it — so doing the same here looks consistent.
+
+It isn't. The entire property being bought is that **the person who typed the address cannot
+read what was sent to it**. Return the token in the signup response and the attacker in the
+sequence above receives their proof of ownership in their own `201`.
+
+Invitations get away with it because the token goes to an already-authenticated admin who is
+trusted with it. That doesn't transfer. So confirmation links go through `MailerService`,
+whose current implementation writes them to the server log — a channel the attacker doesn't
+control. E2E tests swap in an in-memory outbox and read the link out of it, which is what a
+real user does with an inbox.
+
+### Testing it without an inbox
+
+Fishing a 43-character token out of the server log is fine once and tedious when you need
+three confirmed accounts to exercise an invitation flow. Two variables, **both required**,
+make that easier on a local machine:
+
+```
+TEST_EMAIL_SUFFIX=@sift.test
+TEST_EMAIL_VERIFICATION_CODE=000000
+```
+
+Then any address ending in that suffix is confirmed by posting the fixed code with the
+address, since a shared code identifies nobody on its own:
+
+```
+POST /auth/verify-email   { "token": "000000", "email": "alice@sift.test" }
+```
+
+Three things bound it, because a fixed code in the wrong place is not a weaker control — it
+is a complete authentication bypass, and it hands back the escalation at the top of this
+section:
+
+| Bound | Effect |
+|---|---|
+| **The boot fails** if either variable is set with `NODE_ENV=production` | Enforced by the Joi schema in `AppModule`, the same way the placeholder `JWT_SECRET` is rejected. Not a convention anyone has to remember |
+| The code only works for addresses ending in the suffix | Leaving it switched on locally does not create a bypass on your own real address, or anyone else's |
+| Failures return the same message as every other verification failure | The endpoint can't be used to discover whether the shortcut is on |
+
+It also logs a loud warning at startup whenever it is active, for the case that actually
+happens in practice: a shared or staging environment where somebody copied a `.env`.
+
+The e2e suite deliberately does **not** use it — those tests read the real link out of an
+in-memory outbox, so they keep exercising the path that ships.
+
+### What is *not* gated on it
+
+Everything else. An unverified account can log in, create organizations, and be invited by
+token. Locking a new account out of the product until it confirms is a product decision;
+this is a security one, and it covers only the routes where the address itself is the
+credential.
+
+### Signing in with Google over an unverified account
+
+If a Google identity matches an existing account by email, what happens depends on whether
+that account had verified the address:
+
+| Local account | Result |
+|---|---|
+| Verified | Link `googleId` and stop — two proofs of the same address, nothing to disarm |
+| **Not** verified | Link, mark verified, **discard the password**, and revoke every session |
+
+The second row is deliberate. An unverified account only ever *claimed* the address; Google
+proved it. Left alone, this is account pre-hijacking: register someone's email with a
+password you know, wait for them to sign in with Google, and you hold live credentials for an
+account they believe is theirs. Between a claim and a proof, the proof wins, and everything
+the claim was used to set up goes with it.
+
+The cost is real and worth stating: a legitimate user who signed up with a password, never
+confirmed it, and then used Google will find their password gone. They keep the account via
+Google — but until a reset flow exists they cannot set a new one.
+
+---
+
 ## Invitation rules
 
 An invitation is valid only if **all four** hold:
@@ -377,6 +508,10 @@ An invitation is valid only if **all four** hold:
 
 The email check is the security-critical one. Without it, the token alone would be a bearer
 credential — anyone who intercepted the link could redeem it under any address.
+
+It is only as strong as the address it compares against, which is why addresses are now
+verified. On the tokenless routes the check is the *whole* authorization, so those routes
+additionally require the caller's own address to be confirmed.
 
 Both signup-with-token and authenticated-accept run the *same* checks, from one shared
 function (`src/orgs/invitation-validation.ts`), so the two paths cannot drift apart.
@@ -442,15 +577,14 @@ Honest gaps, so nobody assumes otherwise:
 
 | Missing | Effect today |
 |---|---|
-| Email delivery | The invitation token is returned in the API response as a stand-in for emailing a link |
+| A real mail transport | `MailerService` exists as a seam, but the only implementation writes to the server log. Confirmation links are therefore visible to the operator, not the user. Invitation tokens are still returned in the API response as a stand-in |
 | Friendly device names / locations | The session list shows a raw `User-Agent` and IP, not "iPhone · Mumbai" — that needs a UA parser and a GeoIP database |
 | Any alert when reuse is detected | A stolen token revokes the session and logs a warning server-side; the user just sees an unexplained logout |
 | Absolute session cap | The 30-day window slides on every refresh, so an actively-used session never forces a re-login |
 | Leaving an organization | A MEMBER cannot remove themselves — removal requires OWNER or ADMIN |
 | Ownership transfer | No endpoint grants OWNER to anyone |
-| Email verification | Addresses are unverified when signing up without an invitation. The invite path is implicitly verified, since the invitation was issued to that address |
 | Invitations through Google signup | The OAuth callback carries no token, so an invited user signing in with Google founds an org of their own and must then redeem via `GET /orgs/invitations/mine`. Threading the token through the OAuth `state` parameter would close this |
-| Password reset | No flow exists |
+| Password reset and change | No flow exists. This matters more than it used to: signing in with Google against an unverified local account discards that account's password (see below), and there is currently no way to set a new one |
 
 ---
 
@@ -464,8 +598,12 @@ Honest gaps, so nobody assumes otherwise:
 | Whether `req.ip` is the client or the proxy | `src/common/trust-proxy.ts` |
 | Token lifetimes (and their env vars) | `src/auth/auth.constants.ts` |
 | Invitation rules (shared by both paths) | `src/orgs/invitation-validation.ts` |
+| Issuing and consuming confirmation tokens | `src/auth/email-verification.service.ts` |
+| Where outbound mail goes | `src/common/mailer/mailer.service.ts` |
+| "Have you proven this address?" | `src/common/guards/email-verified.guard.ts` |
 | Invites, membership, roles | `src/orgs/orgs.service.ts` |
 | "Do you belong to this org?" | `src/common/guards/org-membership.guard.ts` |
 | "Is your role enough?" | `src/common/guards/roles.guard.ts` |
 | End-to-end proof of all of the above | `test/e2e/auth-flow.e2e-spec.ts` |
 | Rotation, reuse detection, logout, end to end | `test/e2e/refresh-token.e2e-spec.ts` |
+| Verification, and the escalation it blocks | `test/e2e/email-verification.e2e-spec.ts` |

@@ -2,8 +2,10 @@ import { expect, test } from "@playwright/test";
 import {
   FAKE_ACCESS_TOKEN,
   FAKE_REFRESH_TOKEN,
+  expectSignedInAs,
   mockAuthFailure,
   mockAuthSuccess,
+  mockOrgsLanding,
   mockUnreachableApi,
   seedSession,
   signIn,
@@ -56,6 +58,7 @@ test.describe("/login", () => {
     page,
   }) => {
     await mockAuthSuccess(page, "login");
+    await mockOrgsLanding(page);
 
     await signIn(page, "alice@example.com", "correct-horse-battery");
 
@@ -68,7 +71,9 @@ test.describe("/login", () => {
     expect(tokens.refreshToken).toBe(FAKE_REFRESH_TOKEN);
     expect(tokens.expiresAt).toBeGreaterThan(Date.now());
 
-    await expect(page.getByText("alice@example.com")).toBeVisible();
+    // The landing screen shows organizations, not the address — the account it
+    // signed in as lives in the account menu.
+    await expectSignedInAs(page, "alice@example.com");
   });
 
   test("shows a vague message on bad credentials and stays put", async ({ page }) => {

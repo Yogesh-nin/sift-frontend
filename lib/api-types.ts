@@ -86,7 +86,20 @@ export interface CurrentUser {
   email: string;
   name: string | null;
   createdAt: string;
+  /**
+   * Whether the address has actually been *proven* to belong to this account —
+   * by clicking the emailed link, redeeming an invitation sent to it, or signing
+   * in with Google. While false, `GET /orgs/invitations/mine` and accepting an
+   * invitation by id both answer 403 (backend `EmailVerifiedGuard`).
+   */
+  emailVerified: boolean;
   memberships: MembershipSummary[];
+}
+
+/** backend: src/auth/dto/auth-response.dto.ts — VerifyEmailResponseDto */
+export interface VerifyEmailResponse {
+  email: string;
+  emailVerified: true;
 }
 
 /**
@@ -100,16 +113,42 @@ export interface UpdateOrgPayload {
   name: string;
 }
 
-/** backend: OrgsService.listMyOrgs — the org flattened with the caller's role. */
-export interface OrgWithRole {
+/** backend: the `Organization` row, as returned by create and rename. */
+export interface Organization {
   id: string;
   name: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/** backend: OrgsService.listMyOrgs — the org flattened with the caller's role. */
+export interface OrgWithRole extends Organization {
   role: Role;
 }
 
-/** backend: OrgsService.listMembers */
+/**
+ * backend: the `Membership` row — what accepting an invitation and changing a
+ * role return. Note `id` here is the membership id, the same one `Member` carries.
+ */
+export interface MembershipRecord {
+  id: string;
+  userId: string;
+  orgId: string;
+  role: Role;
+  createdAt: string;
+}
+
+/** backend: src/orgs/dto/create-org.dto.ts — CreateOrgDto */
+export interface CreateOrgPayload {
+  name: string;
+}
+
+/**
+ * backend: OrgsService.listMembers
+ *
+ * `id` is the *membership* id, not the user id — it's what the remove and
+ * role-change routes take, and the only one of the two that is org-scoped.
+ */
 export interface Member {
   id: string;
   role: Role;
@@ -118,18 +157,60 @@ export interface Member {
 }
 
 /**
- * backend: OrgsService.inviteMember
+ * Roles an invitation or a role change may grant.
  *
- * `token` is returned in the response because no mailer is wired up yet — the
- * UI has to surface the invite link itself. See docs/auth.md, "Not built yet".
+ * backend: `INVITABLE_ROLES` / `ASSIGNABLE_ROLES`. OWNER is excluded from both —
+ * inviting is an ADMIN capability, so granting ownership through it would be
+ * privilege escalation, and ownership transfer has no endpoint at all.
+ */
+export type AssignableRole = Exclude<Role, "OWNER">;
+
+/** backend: src/orgs/dto/invite-member.dto.ts — InviteMemberDto */
+export interface InviteMemberPayload {
+  email: string;
+  role?: AssignableRole;
+}
+
+/** backend: src/orgs/dto/update-member-role.dto.ts — UpdateMemberRoleDto */
+export interface UpdateMemberRolePayload {
+  role: AssignableRole;
+}
+
+/**
+ * backend: OrgsService.inviteMember and listInvitations — the whole row.
+ *
+ * `token` is here because no mailer is wired up yet: the POST response *is* the
+ * delivery mechanism, so the UI has to surface the invite link itself. That is
+ * only safe because this route is OWNER/ADMIN-only — `GET /orgs/invitations/mine`
+ * deliberately omits the token (see `PendingInvitation`).
  */
 export interface Invitation {
   id: string;
+  orgId: string;
   email: string;
   role: Role;
   token: string;
+  invitedById: string;
   expiresAt: string;
+  acceptedAt: string | null;
   createdAt: string;
+}
+
+/**
+ * backend: OrgsService.listMyInvitations — an invitation addressed to *me*.
+ *
+ * Deliberately token-less: a token is a bearer credential meant for the email
+ * channel, and these are redeemed by id instead. Requires a confirmed email
+ * address; without one the route is a 403, which is why `/orgs` has to handle
+ * "not verified yet" rather than assuming an empty list.
+ */
+export interface PendingInvitation {
+  id: string;
+  role: Role;
+  createdAt: string;
+  expiresAt: string;
+  org: OrgSummary;
+  invitedBy: Pick<User, "id" | "email" | "name">;
 }
 
 /** backend: src/common/dto/error-response.dto.ts — every error shares this shape. */

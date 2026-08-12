@@ -5,7 +5,9 @@ import {
   CURRENT_USER,
   FAKE_ACCESS_TOKEN,
   FAKE_REFRESH_TOKEN,
+  expectSignedInAs,
   mockCurrentUser,
+  mockOrgsLanding,
   seedSession,
   storedTokens,
 } from "./support/auth";
@@ -53,9 +55,12 @@ test("refreshes before sending a request when the access token has expired", asy
         });
   });
 
+  await mockOrgsLanding(page);
   await page.goto("/orgs");
 
-  await expect(page.getByText("alice@example.com")).toBeVisible();
+  // Read from the account menu, which renders `/auth/me` — the only call in this
+  // test gated on the rotated token.
+  await expectSignedInAs(page, "alice@example.com");
   expect(refreshCalls).toBe(1);
 
   // The rotated pair must be stored — keeping the old refresh token would replay
@@ -93,9 +98,10 @@ test("refreshes once and retries after an unexpected 401", async ({ page }) => {
         });
   });
 
+  await mockOrgsLanding(page);
   await page.goto("/orgs");
 
-  await expect(page.getByText("alice@example.com")).toBeVisible();
+  await expectSignedInAs(page, "alice@example.com");
   expect(refreshCalls).toBe(1);
   expect(meCalls).toBe(2); // the rejected attempt, then the retry
 });
@@ -139,7 +145,10 @@ test("keeps the session when a refresh fails on the network", async ({ page }) =
 
   // A dead socket says nothing about whether the session is valid. Clearing here
   // would sign people out every time a train went through a tunnel.
-  await expect(page.getByText(/couldn't load your account/i)).toBeVisible();
+  // Exact, because the alert repeats the phrase in its title and its detail.
+  await expect(
+    page.getByText("Couldn't load your organizations", { exact: true }),
+  ).toBeVisible();
   expect((await storedTokens(page)).refreshToken).toBe(FAKE_REFRESH_TOKEN);
 });
 
@@ -163,10 +172,11 @@ test("makes one refresh call even when several requests need it at once", async 
     });
   });
   await mockCurrentUser(page);
+  await mockOrgsLanding(page);
   await page.route("**/api/v1/auth/sessions", (route) => route.fulfill({ json: [] }));
 
   await page.goto("/orgs");
-  await expect(page.getByText("alice@example.com")).toBeVisible();
+  await expectSignedInAs(page, "alice@example.com");
 
   expect(refreshCalls).toBe(1);
 });
@@ -180,6 +190,7 @@ test("does not present a bearer token to the refresh endpoint", async ({ page })
     route.fulfill({ json: authResponse() }),
   );
   await mockCurrentUser(page);
+  await mockOrgsLanding(page);
 
   await page.goto("/orgs");
 

@@ -72,6 +72,26 @@ organization context.** (See `auth.md` for the full backend reasoning.) Concrete
   schema, no route); `auth.md` still lists it under "Not built yet". Don't build the UI
   until there is a contract to build against.
 
+### Email verification gates part of the invitation flow
+
+The backend added `emailVerified` (M1.9). It is not cosmetic, and the two places it bites
+are both org screens:
+
+- **`GET /orgs/invitations/mine` and `POST /orgs/invitations/:id/accept` are 403 until the
+  address is confirmed.** With no token to present, the email match is the *entire*
+  authorization for those two, so an unproven address would be a path into someone else's
+  organization. Query them only when `emailVerified` is true (`useMyInvitations` does), and
+  never let that 403 reach the global 403 → `/orgs` redirect — it isn't a membership problem.
+- **The token form of accept is exempt, and *grants* verification.** Holding a token mailed
+  to an address is proof of that inbox, so `/invite/[token]` works for an unverified account.
+- `GET /auth/me` carries `emailVerified`. `POST /auth/verify-email` is public (the link is
+  clicked from a mail client that may hold no session, often on another device); it answers
+  400 identically for unknown, expired, and spent tokens, so show **one** message.
+- The emailed link is `FRONTEND_URL/auth/verify-email?token=…`. **That route path is a
+  contract** — renaming it breaks every link already sitting in an inbox.
+- Related trap with no UI yet: linking Google to an *unverified* local account nulls its
+  password, and there is no reset flow. Don't build a screen that implies otherwise.
+
 ### Two tokens — the thing most likely to break silently
 
 The backend issues a short-lived JWT plus a rotating refresh token. The details that
@@ -198,7 +218,7 @@ Update the ✅/⬜ as the backend actually ships each endpoint (check the backen
 Current State, don't assume). Build the matching screen only once its row is ✅.
 
 Verified against the backend source on 2026-08-11 (auth gained refresh tokens, sessions,
-and real logout; signup dropped `orgName`; M2 onward not started).
+real logout, **and email verification**; signup dropped `orgName`; M2 onward not started).
 
 | Screen | Depends on backend endpoint | Backend ready? | Screen built? |
 |---|---|---|---|
@@ -208,13 +228,20 @@ and real logout; signup dropped `orgName`; M2 onward not started).
 | Silent token refresh | `POST /auth/refresh` | ✅ | ✅ (in `api-client`) |
 | Sign out / everywhere | `POST /auth/logout`, `/auth/logout-all` | ✅ | ✅ |
 | Session list / revoke device | `GET /auth/sessions`, `DELETE /auth/sessions/:id` | ✅ | ✅ |
+| Confirm email address | `POST /auth/verify-email` | ✅ | ✅ (`/auth/verify-email`) |
+| Resend confirmation link | `POST /auth/verify-email/resend` | ✅ | ✅ (banner) |
 | Name your workspace | `PATCH /orgs/:orgId` | ✅ | ✅ (`/welcome`) |
-| Org switcher / `/auth/me` | `GET /auth/me` | ✅ | ⬜ (placeholder only) |
-| Create org | `POST /orgs` | ✅ | ⬜ |
-| Invite member | `POST /orgs/:id/invitations` | ✅ | ⬜ |
-| Accept invite | `POST /orgs/invitations/accept` | ✅ | ⬜ |
-| Pending invitations for me | `GET /orgs/invitations/mine` | ✅ | ⬜ (blocks Google-on-invite) |
-| Member list / remove / role change | `GET/DELETE/PATCH /orgs/:orgId/members...` | ✅ | ⬜ |
+| Org switcher / `/auth/me` | `GET /auth/me`, `GET /orgs` | ✅ | ✅ (`/orgs`) |
+| Create org | `POST /orgs` | ✅ | ✅ (`/orgs/new`) |
+| Org settings (rename) | `PATCH /orgs/:orgId` | ✅ | ✅ (`/orgs/[orgId]/settings`) |
+| Invite member | `POST /orgs/:id/invitations` | ✅ | ✅ |
+| Pending invitations (org side) | `GET /orgs/:orgId/invitations` | ✅ | ✅ |
+| Accept invite by token | `POST /orgs/invitations/accept` | ✅ | ✅ (`/invite/[token]`) |
+| Pending invitations for me | `GET /orgs/invitations/mine` | ✅ | ✅ (needs verified email) |
+| Accept invite by id | `POST /orgs/invitations/:id/accept` | ✅ | ✅ (needs verified email) |
+| Member list / remove / role change | `GET/DELETE/PATCH /orgs/:orgId/members...` | ✅ | ✅ |
+| Delete organization | `DELETE /orgs/:orgId` | ✅ | ⬜ **deliberately deferred** |
+| Revoke / resend an invitation | — | ❌ **not in backend** | ⬜ |
 | Password reset | — | ❌ **not in backend** | ⬜ |
 | Document list/CRUD | documents endpoints (M2) | ⬜ | ⬜ |
 | Search | search endpoint (M4) | ⬜ | ⬜ |
@@ -254,6 +281,11 @@ If the frontend ever moves off :3001, set `CORS_ORIGINS` in the backend's `.env`
   "Not built yet". Ask for the contract before building it
 - Don't call `POST /auth/refresh` outside `lib/api-client.ts`, and don't add an org-name
   field to signup. Both are explained above; both fail in ways that look like something else
+- Don't query `GET /orgs/invitations/mine` without checking `emailVerified` first, and don't
+  let its 403 fall through to the global 403 → `/orgs` redirect
+- Don't rename `/auth/verify-email` or `/invite/[token]` — both are URLs already sitting in
+  someone's inbox
+- Don't wire up `DELETE /orgs/:orgId` until there's data whose loss would be worth confirming
 - Don't build screens for anything in the backend roadmap's "out of scope" list (billing,
   file upload, integrations, per-document permissions)
 
@@ -357,11 +389,65 @@ _(Update as screens get built — this should always match the tracking table ab
     locale it produced German timestamps inside an English page — a real a11y fault, not
     just a cosmetic one. That constant is the single place real i18n would change.
   - **Do not add an org-name field to signup.** `forbidNonWhitelisted` makes it a 400.
-- [ ] Org switcher + creation — `/orgs` currently renders `components/orgs/org-landing-stub.tsx`,
-      a deliberate **placeholder** so sign-in lands somewhere real instead of a 404. It shows
-      the raw `GET /auth/me` result and a local sign-out. Replace the file wholesale; don't
-      grow it into the real screen.
-- [ ] Invite/member management
+- [x] **Email verification** (2026-08-11) — `/auth/verify-email` plus a resend banner across
+      the signed-in shell. See "Email verification gates part of the invitation flow" above
+      for why this had to land before the invitation screens rather than after.
+  - `lib/hooks/use-verify-email.ts` uses **plain state and a bare promise, not
+    `useMutation`** — and that is load-bearing. The token is single-use, so the POST is
+    ref-guarded to fire once; React then tears an effect down and remounts it in
+    development, and React Query detaches a mutation observer when its subscription goes,
+    so the response arrived at nothing and the screen sat on "Confirming…" forever. A
+    one-shot side effect is not cached server state. It still invalidates the two *queries*
+    that genuinely change.
+  - `useResendVerification` mirrors the server's 60s cooldown client-side so an ordinary
+    second click doesn't earn a 400. The server's copy is still the real one — a link sent
+    at signup, or from another tab, is invisible here — so the 400 keeps real copy.
+  - `lib/hooks/use-is-authenticated.ts` — `useSyncExternalStore` over `onTokenChange`, for
+    when "is anyone signed in" has to be *rendered* rather than checked in an effect.
+    Reading localStorage during render hydrates one tree and paints another.
+- [x] **Org switcher + creation** (2026-08-11) — `org-landing-stub.tsx` is deleted.
+  - `/orgs` — org list with per-org role, invitations addressed to you (accept by id), and
+    an explicit "invitations are hidden until you confirm your email" state rather than a
+    blank space. `/orgs/new` creates an additional org.
+  - `app/orgs/[orgId]/layout.tsx` + `components/app/app-shell.tsx` — the frame every
+    org-scoped screen hangs off, and where documents/search/chat will slot in. The switcher
+    renders each org as a `<Link>` to `/orgs/<id>`: **switching is a navigation, never a
+    state mutation.** It lands on the org's overview and deliberately does *not* carry the
+    path tail across — half the paths worth carrying contain ids belonging to the org being
+    left.
+  - `OrgMembershipGate` bounces a non-member to `/orgs`. It treats `isMember === undefined`
+    (i.e. `/auth/me` still in flight) as unknown, not as "no" — bouncing on unknown ejects
+    real members on every cold load. It is convenience; `OrgMembershipGuard` is the check.
+  - `/orgs/[orgId]/settings` renames the org. `DELETE /orgs/:orgId` exists and is
+    **deliberately not wired up** — it cascades to documents and chat sessions, and there
+    is nothing yet for it to destroy.
+- [x] **Invite/member management** (2026-08-11) — `/orgs/[orgId]/members` and `/invite/[token]`.
+  - The member list is readable by every member; only the *actions* are role-gated. Role
+    changes are OWNER-only and OWNER is never assignable (no transfer endpoint), so an
+    owner's row has no role menu at all. The last-owner rule is **not** mirrored client-side
+    — it depends on a count the row can't see, and the backend's 400 carries the better
+    sentence.
+  - **The invite response is the delivery mechanism.** No mailer exists, so
+    `POST /orgs/:id/invitations` returns the token and the UI has to put a copyable link in
+    front of the inviter. It appears twice on purpose: in the just-invited panel and in the
+    pending list, so dismissing one doesn't strand an invitation nobody can send. There is
+    still **no endpoint to revoke or re-send** one — the screen says so.
+  - `/invite/[token]` is the single URL an invitation is handed out as (`lib/invite-link.ts`),
+    because the sender can't know whether the recipient already has an account. Accepting is
+    an explicit click, not an on-load effect — a link that joins an org on arrival is one a
+    mail scanner can trigger. Signed out it offers both routes in; the sign-in route carries
+    `?next=`, validated by `lib/safe-redirect.ts` (an unchecked redirect target on a login
+    page is a phishing hop).
+  - `lib/org-errors.ts` — org-endpoint copy, sharing `AuthErrorMessage` and the three
+    generic answers with `auth-errors.ts`. Several cases pass the backend's own message
+    through; where they don't, it's because one status covers two causes (403 = wrong role
+    *or* unconfirmed email).
+  - Verified: `npm run typecheck`, `npm run lint`, `npm run build` green; **72 Playwright
+    specs pass** (up from 40) — new `verify-email`, `orgs`, `members`, `invite` specs, with
+    fixtures in `test/e2e/support/orgs.ts`. Note for writing more: `getByText("Bob")` is a
+    *case-insensitive substring* match and also hits `bob@example.com`; and Playwright's
+    `**/api/v1/orgs` does not match `/orgs/<id>/members`, while `**/api/v1/orgs/**` does not
+    match the bare list.
 - [ ] Document screens
 - [ ] Search screen
 - [ ] Chat screen

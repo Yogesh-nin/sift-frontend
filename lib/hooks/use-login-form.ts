@@ -28,7 +28,13 @@ export interface LoginFormModel {
   errorRef: React.RefObject<HTMLDivElement | null>;
 }
 
-export function useLoginForm(): LoginFormModel {
+/**
+ * `nextPath` is where to land after signing in, when something sent the user
+ * here from a specific page — currently only an invitation link opened while
+ * signed out. It has already been through `safeInternalPath`; passing an
+ * unchecked query-string value here would be an open redirect.
+ */
+export function useLoginForm(nextPath?: string | null): LoginFormModel {
   const establishSession = useEstablishSession();
   const errorRef = useRef<HTMLDivElement>(null);
 
@@ -46,7 +52,7 @@ export function useLoginForm(): LoginFormModel {
     // A 401 here means "wrong password", not "session expired" — keep the global
     // handler in providers.tsx out of it. See its `skipAuthRedirect` note.
     meta: { skipAuthRedirect: true },
-    onSuccess: (response) => establishSession(response),
+    onSuccess: (response) => establishSession(response, nextPath ?? undefined),
     onError: () => {
       // Move focus to the message. Without this a screen-reader user submits and
       // hears nothing, because focus stays on a button whose label didn't change.

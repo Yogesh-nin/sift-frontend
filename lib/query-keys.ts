@@ -9,6 +9,8 @@ export const queryKeys = {
   currentUser: ["auth", "me"] as const,
   sessions: ["auth", "sessions"] as const,
   myOrgs: ["orgs"] as const,
+  /** Invitations addressed to *me* — account-scoped, so no orgId. */
+  myInvitations: ["invitations", "mine"] as const,
   orgMembers: (orgId: string) => ["orgs", orgId, "members"] as const,
   orgInvitations: (orgId: string) => ["orgs", orgId, "invitations"] as const,
   health: ["health"] as const,

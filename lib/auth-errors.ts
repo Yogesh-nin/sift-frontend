@@ -15,19 +15,25 @@ export interface AuthErrorMessage {
   icon?: "offline";
 }
 
-const UNEXPECTED: AuthErrorMessage = {
+/**
+ * The three answers that don't depend on which endpoint was called. Exported so
+ * `lib/org-errors.ts` says them identically rather than paraphrasing — "can't
+ * reach the server" meaning two different things in one product is worse than
+ * either wording.
+ */
+export const UNEXPECTED: AuthErrorMessage = {
   title: "Something went wrong",
   detail: "Please try again. If it keeps happening, the server may be having trouble.",
 };
 
-const OFFLINE: AuthErrorMessage = {
+export const OFFLINE: AuthErrorMessage = {
   title: "Can't reach the server",
   detail:
     "The request never left the browser. Check your connection, and that the API is running and allows this origin.",
   icon: "offline",
 };
 
-const RATE_LIMITED: AuthErrorMessage = {
+export const RATE_LIMITED: AuthErrorMessage = {
   title: "Too many attempts",
   detail: "Wait a minute before trying again.",
 };
@@ -69,6 +75,58 @@ export function loginErrorMessage(error: unknown): AuthErrorMessage {
       return {
         title: "Incorrect email or password",
         detail: "Check both and try again.",
+      };
+    case 429:
+      return RATE_LIMITED;
+    default:
+      return UNEXPECTED;
+  }
+}
+
+/**
+ * A confirmation link that didn't work.
+ *
+ * The backend answers 400 identically for unknown, expired, and already-spent
+ * tokens — deliberately, since distinguishing them would let someone probe which
+ * tokens exist. So there is one message here, not three, and it names the remedy
+ * rather than the cause: ask for a new link.
+ */
+export function verifyEmailErrorMessage(error: unknown): AuthErrorMessage {
+  if (!(error instanceof ApiError)) return UNEXPECTED;
+  if (error.isNetworkError) return OFFLINE;
+
+  switch (error.status) {
+    case 400:
+      return {
+        title: "That link didn't work",
+        detail:
+          "Confirmation links last 24 hours and can only be used once. Sign in and ask for a new one.",
+      };
+    case 429:
+      return RATE_LIMITED;
+    default:
+      return UNEXPECTED;
+  }
+}
+
+/** Asking for a fresh confirmation link. */
+export function resendVerificationErrorMessage(error: unknown): AuthErrorMessage {
+  if (!(error instanceof ApiError)) return UNEXPECTED;
+  if (error.isNetworkError) return OFFLINE;
+
+  switch (error.status) {
+    case 400:
+      // The server's own 60-second cooldown. Reachable despite the client-side
+      // one — a second tab, or a link sent at signup that this page never saw.
+      return {
+        title: "A link was just sent",
+        detail:
+          "Check your inbox, including spam. You can ask for another in a minute.",
+      };
+    case 409:
+      return {
+        title: "Already confirmed",
+        detail: "This address is confirmed — reload the page to catch up.",
       };
     case 429:
       return RATE_LIMITED;
