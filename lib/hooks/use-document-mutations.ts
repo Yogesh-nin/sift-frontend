@@ -4,12 +4,15 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createDocument,
   deleteDocument,
+  reembedDocument,
   updateDocument,
 } from "@/lib/api/documents";
 import { queryKeys } from "@/lib/query-keys";
 import type {
   CreateDocumentPayload,
   Document,
+  DocumentChunks,
+  ReembedResponse,
   UpdateDocumentPayload,
 } from "@/lib/api-types";
 
@@ -89,6 +92,51 @@ export function useUpdateDocument(orgId: string, documentId: string) {
       // row's position has too.
       void queryClient.invalidateQueries({
         queryKey: queryKeys.documents(orgId),
+      });
+    },
+    meta: { skipForbiddenRedirect: true },
+  });
+}
+
+/**
+ * POST /orgs/:orgId/documents/:documentId/reembed.
+ *
+ * The one write here that *is* safe to reflect locally, and the exception proves
+ * the rule at the top of this file: the response carries no `version` and invents
+ * nothing — `embeddingStatus: "PENDING"` is a fact the server has already
+ * committed, arriving in a 202. Writing it into the cache immediately matters
+ * beyond the visible feedback, because the polling in `use-documents.ts` keys off
+ * exactly that field: without the patch, nothing would be in flight, nothing
+ * would poll, and the queued work would land invisibly.
+ *
+ * The chunk listing is patched rather than dropped. Those chunks are still the
+ * truth about the *last* successful embedding, and clearing them would replace a
+ * useful panel with an empty one for the couple of seconds this takes.
+ */
+export function useReembedDocument(orgId: string, documentId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => reembedDocument(orgId, documentId),
+    onSuccess: ({ embeddingStatus }: ReembedResponse) => {
+      queryClient.setQueryData(
+        queryKeys.document(orgId, documentId),
+        (current: Document | undefined) =>
+          current ? { ...current, embeddingStatus } : current,
+      );
+      queryClient.setQueryData(
+        queryKeys.documentChunks(orgId, documentId),
+        (current: DocumentChunks | undefined) =>
+          current ? { ...current, embeddingStatus } : current,
+      );
+      // The row's badge in every cached list — each filter/sort combination is
+      // its own entry, so this is a prefix match narrowed by predicate rather
+      // than one key. The predicate is what keeps the detail and chunk entries
+      // out: both were just written above with this same fact, and refetching
+      // them here would race those writes for no new information.
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.documents(orgId),
+        predicate: (query) => query.queryKey[3] === "list",
       });
     },
     meta: { skipForbiddenRedirect: true },

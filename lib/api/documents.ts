@@ -2,9 +2,11 @@ import { api } from "@/lib/api-client";
 import type {
   CreateDocumentPayload,
   Document,
+  DocumentChunks,
   ListDocumentsParams,
   OrgDetail,
   PaginatedDocuments,
+  ReembedResponse,
   UpdateDocumentPayload,
 } from "@/lib/api-types";
 
@@ -101,6 +103,51 @@ export function deleteDocument(
   documentId: string,
 ): Promise<void> {
   return api.delete<void>(`/orgs/${orgId}/documents/${documentId}`);
+}
+
+/**
+ * GET /orgs/:orgId/documents/:documentId/chunks — how it was split for embedding.
+ *
+ * Readable by **any member**, unlike every other route in this file that touches
+ * a single document: it only re-presents content the caller can already fetch in
+ * full, so the author-or-admin rule would buy nothing. Not paginated, and the
+ * vectors are never returned.
+ *
+ * Potentially a large response — a maximum-length document is a couple of hundred
+ * chunks, each carrying its full text — which is why the panel above this only
+ * asks for it once someone opens the disclosure.
+ */
+export function getDocumentChunks(
+  orgId: string,
+  documentId: string,
+): Promise<DocumentChunks> {
+  return api.get<DocumentChunks>(
+    `/orgs/${orgId}/documents/${documentId}/chunks`,
+  );
+}
+
+/**
+ * POST /orgs/:orgId/documents/:documentId/reembed — author, or any admin/owner.
+ *
+ * The same permission rule as editing, because re-embedding is a consequence of
+ * writing. Answers **202, not 200**: the job is queued, and the only way to learn
+ * that it landed is to poll (see `lib/embedding.ts`).
+ *
+ * It exists mainly to rescue a `FAILED` document. That state is terminal — the
+ * backend's reconciler will not retry it — so without this, the only route back
+ * would be editing content you did not want to change.
+ *
+ * A **409** means the document is being embedded right now. It is not a failure
+ * worth alarming anyone about, and it cannot wedge: a worker that dies mid-job
+ * has its document released back to `PENDING` by the reconciler.
+ */
+export function reembedDocument(
+  orgId: string,
+  documentId: string,
+): Promise<ReembedResponse> {
+  return api.post<ReembedResponse>(
+    `/orgs/${orgId}/documents/${documentId}/reembed`,
+  );
 }
 
 /**

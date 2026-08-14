@@ -31,10 +31,14 @@ export const OTHER_PERSON = {
 
 export function documentSummary(overrides: Record<string, unknown> = {}) {
   return {
+    // `READY` is the default because it is the resting state of a working
+    // document, and because anything else makes the screen *poll* — every spec
+    // that doesn't care about indexing would otherwise fire background requests
+    // for its whole duration. Specs about M3 set this explicitly.
+    embeddingStatus: "READY",
     id: DOCUMENT_ID,
     title: "Onboarding checklist",
     version: 1,
-    embeddingStatus: "PENDING",
     createdAt: "2026-08-01T10:00:00.000Z",
     updatedAt: "2026-08-01T10:00:00.000Z",
     createdBy: AUTHOR,
@@ -113,6 +117,71 @@ export async function mockDocumentDetail(page_: Page, document: unknown) {
   );
 }
 
+/**
+ * `GET /orgs/:orgId/documents/:documentId/chunks` — the indexing panel's listing.
+ *
+ * Registered separately from `mockDocumentDetail` because the detail pattern
+ * (`.../documents/doc-1`) does **not** match this URL — the trailing `/chunks`
+ * segment puts it outside the glob. See note 1 at the top of this file.
+ */
+export async function mockDocumentChunks(
+  page_: Page,
+  {
+    chunks = [],
+    embeddingStatus = "READY",
+    stale = false,
+  }: {
+    chunks?: { content: string; tokenCount: number }[];
+    embeddingStatus?: string;
+    stale?: boolean;
+  } = {},
+) {
+  await page_.route(
+    `**/api/v1/orgs/${ORG_ID}/documents/${DOCUMENT_ID}/chunks`,
+    (route) =>
+      route.fulfill({
+        json: {
+          documentId: DOCUMENT_ID,
+          embeddingStatus,
+          stale,
+          chunkCount: chunks.length,
+          totalTokens: chunks.reduce((sum, chunk) => sum + chunk.tokenCount, 0),
+          data: chunks.map((chunk, index) => ({
+            id: `chunk-${index}`,
+            chunkIndex: index,
+            createdAt: "2026-08-01T10:00:05.000Z",
+            ...chunk,
+          })),
+        },
+      }),
+  );
+}
+
+/**
+ * `GET /orgs/:orgId/documents/:documentId` answering differently each call.
+ *
+ * The only way to test the poll: the screen learns about an embedding landing by
+ * asking again, so a fixture that always answers the same thing can only ever
+ * prove that it *didn't* transition. The last entry is repeated once the list
+ * runs out, so a spec doesn't have to guess how many polls will happen.
+ */
+export async function mockDocumentDetailSequence(
+  page_: Page,
+  documents: unknown[],
+) {
+  let call = 0;
+
+  await page_.route(
+    `**/api/v1/orgs/${ORG_ID}/documents/${DOCUMENT_ID}`,
+    (route) => {
+      if (route.request().method() !== "GET") return route.fallback();
+      const body = documents[Math.min(call, documents.length - 1)];
+      call += 1;
+      return route.fulfill({ json: body });
+    },
+  );
+}
+
 /** An error in the backend's envelope, optionally with the opt-in `details`. */
 export async function mockDocumentFailure(
   page_: Page,
@@ -142,6 +211,20 @@ export async function mockDocumentFailure(
           },
         })
       : route.fallback(),
+  );
+}
+
+/** `POST /orgs/:orgId/documents/:documentId/reembed` — the 202 acknowledgement. */
+export async function mockReembed(page_: Page) {
+  await page_.route(
+    `**/api/v1/orgs/${ORG_ID}/documents/${DOCUMENT_ID}/reembed`,
+    (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({
+            status: 202,
+            json: { documentId: DOCUMENT_ID, embeddingStatus: "PENDING" },
+          })
+        : route.fallback(),
   );
 }
 

@@ -6,9 +6,16 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { getDocument, getOrgDetail, listDocuments } from "@/lib/api/documents";
+import {
+  getDocument,
+  getDocumentChunks,
+  getOrgDetail,
+  listDocuments,
+} from "@/lib/api/documents";
 import { queryKeys } from "@/lib/query-keys";
 import { DOCUMENTS_PAGE_SIZE } from "@/lib/documents-config";
+import { isEmbeddingInFlight } from "@/lib/embedding";
+import { useEmbeddingPollClock } from "./use-embedding-poll";
 import type {
   Document,
   DocumentSort,
@@ -29,6 +36,13 @@ import type {
  * does mean "not a member of this org", so the redirect to /orgs is right. Only
  * the *write* paths in `use-document-mutations.ts` can 403 for a different
  * reason, and only they opt out.
+ *
+ * **Three of these poll**, because M3's embedding pipeline is asynchronous and
+ * the backend has no push channel: a document is saved, a background worker
+ * embeds it a second or two later, and the only way a browser finds out is by
+ * asking again. The schedule, and the reason it eventually stops asking, are in
+ * `lib/embedding.ts`. Polling is keyed on the *status* — a document that is
+ * `READY` or `FAILED` is not going to move, and neither is a query about one.
  */
 
 export interface DocumentListFilters {
@@ -50,6 +64,11 @@ export interface DocumentListFilters {
  * instead of re-walking it.
  */
 export function useDocumentList(orgId: string, filters: DocumentListFilters) {
+  // On the slower of the two schedules on purpose: refetching this is a request
+  // per page loaded so far, not one request, and it runs alongside the open
+  // document's own poll against a backend that throttles at 100/minute.
+  const poll = useEmbeddingPollClock("list");
+
   return useInfiniteQuery({
     queryKey: queryKeys.documentList(orgId, filters),
     queryFn: ({ pageParam }) =>
@@ -61,6 +80,12 @@ export function useDocumentList(orgId: string, filters: DocumentListFilters) {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage: PaginatedDocuments) =>
       lastPage.nextCursor ?? undefined,
+    refetchInterval: (query) =>
+      poll(
+        flattenDocuments(query.state.data?.pages).some((document) =>
+          isEmbeddingInFlight(document.embeddingStatus),
+        ),
+      ),
   });
 }
 
@@ -83,6 +108,7 @@ export function flattenDocuments(
  */
 export function useDocument(orgId: string, documentId: string) {
   const queryClient = useQueryClient();
+  const poll = useEmbeddingPollClock();
 
   return useQuery({
     queryKey: queryKeys.document(orgId, documentId),
@@ -91,6 +117,39 @@ export function useDocument(orgId: string, documentId: string) {
       const summary = findLoadedSummary(queryClient, orgId, documentId);
       return summary ? { ...summary, content: "" } : undefined;
     },
+    // `query.state.data` is the real response, never the placeholder above, so
+    // this cannot start polling off a summary the list happened to be holding.
+    refetchInterval: (query) =>
+      poll(isEmbeddingInFlight(query.state.data?.embeddingStatus)),
+  });
+}
+
+/**
+ * `GET /orgs/:orgId/documents/:documentId/chunks` — how a document was split.
+ *
+ * **Disabled until asked for.** Every other read on this screen is small and
+ * unconditional; this one carries the full text of every chunk, so a maximum
+ * -length document is a couple of hundred chunks of prose fetched for a panel
+ * most readers never open. `enabled` is the whole reason the indexing panel is a
+ * disclosure rather than something always on screen.
+ *
+ * It polls on its own status rather than the document's: while a re-embed is in
+ * flight these are still the *previous* content's chunks, and this response is
+ * the thing that knows when they have been replaced.
+ */
+export function useDocumentChunks(
+  orgId: string,
+  documentId: string,
+  { enabled }: { enabled: boolean },
+) {
+  const poll = useEmbeddingPollClock();
+
+  return useQuery({
+    queryKey: queryKeys.documentChunks(orgId, documentId),
+    queryFn: () => getDocumentChunks(orgId, documentId),
+    enabled,
+    refetchInterval: (query) =>
+      poll(isEmbeddingInFlight(query.state.data?.embeddingStatus)),
   });
 }
 

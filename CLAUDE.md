@@ -243,7 +243,10 @@ real logout, **and email verification**; signup dropped `orgName`; M2 onward not
 | Delete organization | `DELETE /orgs/:orgId` | ✅ | ⬜ **deliberately deferred** |
 | Revoke / resend an invitation | — | ❌ **not in backend** | ⬜ |
 | Password reset | — | ❌ **not in backend** | ⬜ |
-| Document list/CRUD | documents endpoints (M2) | ⬜ | ⬜ |
+| Document list/CRUD | documents endpoints (M2) | ✅ | ✅ |
+| Indexing state on a document | `embeddingStatus` on the document DTOs (M3) | ✅ | ✅ (polled) |
+| Inspect a document's chunks | `GET /orgs/:orgId/documents/:id/chunks` | ✅ | ✅ (disclosure) |
+| Re-index a document | `POST /orgs/:orgId/documents/:id/reembed` | ✅ | ✅ |
 | Search | search endpoint (M4) | ⬜ | ⬜ |
 | Chat (streaming) | chat/SSE endpoint (M5) | ⬜ | ⬜ |
 
@@ -285,6 +288,8 @@ If the frontend ever moves off :3001, set `CORS_ORIGINS` in the backend's `.env`
   let its 403 fall through to the global 403 → `/orgs` redirect
 - Don't rename `/auth/verify-email` or `/invite/[token]` — both are URLs already sitting in
   someone's inbox
+- Don't poll a `FAILED` document, and don't add a poll without a give-up. Both are request
+  loops waiting for something that has already decided not to happen — see `lib/embedding.ts`
 - Don't wire up `DELETE /orgs/:orgId` until there's data whose loss would be worth confirming
 - Don't build screens for anything in the backend roadmap's "out of scope" list (billing,
   file upload, integrations, per-document permissions)
@@ -448,7 +453,52 @@ _(Update as screens get built — this should always match the tracking table ab
     *case-insensitive substring* match and also hits `bob@example.com`; and Playwright's
     `**/api/v1/orgs` does not match `/orgs/<id>/members`, while `**/api/v1/orgs/**` does not
     match the bare list.
-- [ ] Document screens
+- [x] **Embedding pipeline, frontend side** (M3, 2026-08-14) — indexing is a state the
+      product now shows and acts on, rather than a column nobody rendered.
+  - **The whole design follows from one backend fact: indexing is asynchronous with no
+    push channel.** A save queues a BullMQ job, a worker embeds a second or two later, and
+    the browser is told nothing. So `lib/embedding.ts` owns two things: the copy for each
+    state (shared, so the list badge and the document panel can't drift into two
+    vocabularies for one fact) and the **poll schedule**.
+  - `lib/hooks/use-embedding-poll.ts` + `refetchInterval` on `useDocument`,
+    `useDocumentList` and `useDocumentChunks`. Polling is keyed on the *status*: only
+    `PENDING`/`PROCESSING` are in flight. **`FAILED` is terminal** — the backend's
+    reconciler explicitly never retries it — so polling it would be an infinite loop
+    waiting for something that has decided not to happen.
+  - **The poll gives up after 5 minutes, and that is not a nicety.** The backend splits
+    producer from consumer with `EMBEDDING_WORKER_ENABLED`, so a deployment can legitimately
+    run with no worker at all, in which case `PENDING` is permanent. The panel keeps a
+    "Check again" button for exactly that case.
+  - The list is on a **slower** schedule than the detail. Both poll at once while a document
+    you have open is indexing, the backend throttles at 100 req/min, and a list refetch is
+    one request *per page loaded so far* rather than one request.
+  - `components/documents/indexing-panel.tsx` — the state, and a disclosure showing the exact
+    text of each chunk. **The chunk request only fires when the disclosure is opened**: the
+    response carries the full text of every chunk, and a maximum-length document is a couple
+    of hundred of them. Chunk text is rendered as **text, never markdown** — the point is the
+    string that became a vector, prefix and syntax included, and it keeps this off the
+    unsanitized-markdown path.
+  - `EmbeddingStatusBadge` **renders nothing for `READY`.** Once the pipeline works that is
+    every row, and a badge on every row is what trains people to ignore the one that matters.
+    The document's own page shows the full state, so the badge was dropped from its byline —
+    two places reporting one fact is how they end up disagreeing.
+  - `SHOW_EMBEDDING_STATUS` is **deleted**, not set to `true`. A switch with one reachable
+    position is a comment pretending to be code.
+  - `useReembedDocument` writes `PENDING` into the document and chunk caches from the 202.
+    That patch is load-bearing rather than cosmetic — the poll keys off exactly that field,
+    so without it the queued work lands invisibly. It is the one non-optimistic-rule
+    exception in `use-document-mutations.ts`, and it holds because the 202 invents nothing.
+  - Copy decisions: a **`FAILED` document is not a broken document** — the save succeeded,
+    everyone can read it, only the index is missing. And **409 on re-embed is not an error**;
+    it means a worker is already on it. Nothing in the panel links to search: indexing is
+    true today, the screen that *uses* the index is M4.
+  - E2E fixture default flipped to `embeddingStatus: "READY"` — any other value makes the
+    screen poll for the whole of every unrelated spec.
+  - Verified: `npm run typecheck`, `npm run lint`, `npm run build` green; **123 Playwright
+    specs pass** (up from 111) — new `test/e2e/embedding.spec.ts`, including a real
+    PENDING→PROCESSING→READY transition driven only by the poll, and a no-poll assertion on
+    a settled document.
+- [x] Document screens
 - [ ] Search screen
 - [ ] Chat screen
 - [ ] E2E test pass

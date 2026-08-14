@@ -235,10 +235,14 @@ export interface OrgDetail extends Organization {
 /**
  * backend: src/prisma/schema.prisma — EmbeddingStatus
  *
- * Where a document stands relative to its search embeddings. **Every document is
- * `PENDING` today**: the M3 worker that moves it on doesn't exist yet, so nothing
- * ever transitions. That is why `lib/documents-config.ts` keeps this off the
- * screen — see the note there before rendering it anywhere.
+ * Where a document stands relative to its search embeddings. Real and moving
+ * since M3: saving content sets `PENDING`, a BullMQ worker takes it to
+ * `PROCESSING` and then `READY`, typically inside a couple of seconds.
+ *
+ * `FAILED` is terminal — the reconciler that rescues stranded `PROCESSING`
+ * documents deliberately never retries a failed one, so it stays there until
+ * somebody asks for a re-embed. See `lib/embedding.ts` for the copy and the
+ * polling rules that follow from all this.
  */
 export type EmbeddingStatus = "PENDING" | "PROCESSING" | "READY" | "FAILED";
 
@@ -320,6 +324,70 @@ export interface UpdateDocumentPayload {
   content?: string;
 }
 
+/**
+ * backend: src/documents/dto/chunk-response.dto.ts — ChunkDto
+ *
+ * One slice of a document, as it was handed to the embedding model.
+ *
+ * **The vector is deliberately absent** and always will be: 768 floats per chunk
+ * is roughly 15KB of JSON that a browser can do nothing with, because similarity
+ * search runs in Postgres next to the HNSW index.
+ */
+export interface Chunk {
+  id: string;
+  /**
+   * Zero-based position in the document. Consecutive chunks **overlap slightly**
+   * on purpose, so a sentence straddling a boundary survives in one of them —
+   * repeated text between two chunks is the feature, not a bug to render around.
+   */
+  chunkIndex: number;
+  /**
+   * The exact text that was embedded, heading-path prefix (`Handbook › Payroll`)
+   * and all. It is the text itself, not a summary of it — which is the whole
+   * reason this endpoint is worth showing a person.
+   */
+  content: string;
+  /** Estimated locally, not measured by the model. CJK is weighted far above `length / 4`. */
+  tokenCount: number;
+  createdAt: string;
+}
+
+/**
+ * backend: src/documents/dto/chunk-response.dto.ts — DocumentChunksDto
+ *
+ * `GET /orgs/:orgId/documents/:documentId/chunks`. Readable by any member —
+ * unlike editing — since it only rearranges content the caller can already fetch
+ * in full. Not paginated: a document is capped at 100,000 characters, which is a
+ * couple of hundred chunks at the target size.
+ */
+export interface DocumentChunks {
+  documentId: string;
+  /** `PENDING`/`PROCESSING` means what's listed here is the *previous* content's chunks, or nothing yet. */
+  embeddingStatus: EmbeddingStatus;
+  /**
+   * The document has been edited since these chunks were built, so they describe
+   * older text. Derived by the backend from two recorded hashes rather than a
+   * flag something has to remember to set — which is why a worker dying mid-run
+   * still leaves the document detectably stale.
+   */
+  stale: boolean;
+  chunkCount: number;
+  /** Sum of the estimates — what embedding this document costs. */
+  totalTokens: number;
+  data: Chunk[];
+}
+
+/**
+ * backend: src/documents/dto/chunk-response.dto.ts — ReembedResponseDto
+ *
+ * The 202 from `POST .../reembed`. `embeddingStatus` is always `PENDING`: the
+ * work is queued, not done.
+ */
+export interface ReembedResponse {
+  documentId: string;
+  embeddingStatus: EmbeddingStatus;
+}
+
 /** backend: the `?sort=` values on the document list. `created` is the default and the stable one. */
 export type DocumentSort = "created" | "updated";
 
@@ -344,7 +412,8 @@ export interface ErrorResponse {
    * anything here was put there deliberately.
    *
    * Known shapes: `PATCH` document 409 → `{ currentVersion, updatedAt }`;
-   * document create 402 → `{ limit }`.
+   * document create 402 → `{ limit }`. The re-embed 409 carries none — it means
+   * "already being embedded", which needs no parameters.
    */
   details?: Record<string, unknown>;
 }

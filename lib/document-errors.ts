@@ -166,6 +166,75 @@ export function documentSaveErrorMessage(error: unknown): AuthErrorMessage {
   }
 }
 
+/**
+ * Reading the chunk listing.
+ *
+ * Softer than the other read here on purpose: this is an optional panel about a
+ * document already open and readable on the same screen, so the failure costs the
+ * reader nothing they came for. Copy that matched `documentReadErrorMessage`'s
+ * weight would imply the document itself was in trouble.
+ */
+export function documentChunksErrorMessage(error: unknown): AuthErrorMessage {
+  if (!(error instanceof ApiError)) return UNEXPECTED;
+  if (error.isNetworkError) return OFFLINE;
+
+  switch (error.status) {
+    case 404:
+      return {
+        title: "This document is gone",
+        detail: "It was deleted while you were reading it.",
+      };
+    case 429:
+      return RATE_LIMITED;
+    default:
+      return {
+        title: "Couldn't load the indexing details",
+        detail:
+          "The document itself is fine — only this panel failed to load. Try again.",
+      };
+  }
+}
+
+/**
+ * Asking for a document to be indexed again.
+ *
+ * **409 is not a failure**, and the copy has to say so. It means a worker is
+ * embedding this document at this moment, which is the thing the person clicking
+ * wanted; the only mistake was the timing. It also can't wedge — a worker that
+ * dies mid-job has its document released back to `PENDING` by the backend's
+ * reconciler — so "wait and try again" is real advice rather than a shrug.
+ */
+export function documentReembedErrorMessage(error: unknown): AuthErrorMessage {
+  if (!(error instanceof ApiError)) return UNEXPECTED;
+  if (error.isNetworkError) return OFFLINE;
+
+  switch (error.status) {
+    case 409:
+      return {
+        title: "Already indexing",
+        detail:
+          "This document is being indexed right now. Wait for it to finish — there's nothing else to do.",
+      };
+    case 403:
+      return {
+        title: "You can't re-index this document",
+        detail:
+          "Only the person who wrote it, or an admin or owner, can — the same rule as editing it.",
+      };
+    case 404:
+      return {
+        title: "This document is gone",
+        detail: "It was deleted while you were reading it.",
+      };
+    case 429:
+      // Shares the edit budget with PATCH, deliberately: both spend embedding
+      // quota, so the ceiling is on the cost rather than on the verb.
+      return RATE_LIMITED;
+    default:
+      return UNEXPECTED;
+  }
+}
+
 /** Deleting a document. */
 export function documentDeleteErrorMessage(error: unknown): AuthErrorMessage {
   if (!(error instanceof ApiError)) return UNEXPECTED;

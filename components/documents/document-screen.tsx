@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { absoluteTime, relativeTime } from "@/lib/format-time";
 import { useDocumentScreen } from "@/lib/hooks/use-document-screen";
 import type { Document } from "@/lib/api-types";
-import { EmbeddingStatusBadge } from "./embedding-status";
+import { IndexingPanel } from "./indexing-panel";
 import { Markdown } from "./markdown";
 
 /**
@@ -129,6 +129,22 @@ export function DocumentScreen({
               <Markdown>{model.document.content}</Markdown>
             )}
           </div>
+
+          {/*
+            Held back until the real document is in. While `bodyPending` is true
+            the header above is the list's cached summary, whose `embeddingStatus`
+            is as old as whenever that page was fetched — starting a poll from it,
+            or worse offering "Re-index" against it, would be acting on a stale
+            fact one request away from being replaced.
+          */}
+          {model.bodyPending ? null : (
+            <IndexingPanel
+              orgId={orgId}
+              documentId={documentId}
+              status={model.document.embeddingStatus}
+              canReembed={model.canEdit}
+            />
+          )}
         </article>
       </div>
 
@@ -196,6 +212,11 @@ function Pane({
  * Two facts only when there are two: `updatedBy` is null until the first edit,
  * so an untouched document says "Written by X" and stops, rather than repeating
  * the author as if they had edited their own document at the moment of creation.
+ *
+ * No indexing badge here, though the list rows carry one. On this screen the
+ * `IndexingPanel` below says the same thing with room to explain it, and a badge
+ * would be the second place on one page reporting one fact — the arrangement that
+ * eventually shows two different answers.
  */
 function Byline({ document }: { document: Document }) {
   return (
@@ -218,8 +239,6 @@ function Byline({ document }: { document: Document }) {
           </span>
         </>
       ) : null}
-
-      <EmbeddingStatusBadge status={document.embeddingStatus} />
     </div>
   );
 }

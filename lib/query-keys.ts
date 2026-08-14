@@ -30,6 +30,13 @@ export const queryKeys = {
     ["orgs", orgId, "documents", "list", filters] as const,
   document: (orgId: string, documentId: string) =>
     ["orgs", orgId, "documents", "detail", documentId] as const,
+  /**
+   * Deliberately nested *under* `document`, so the prefix relationship does the
+   * work: invalidating a document refreshes its chunks with it, and deleting one
+   * removes them — neither caller has to know this key exists.
+   */
+  documentChunks: (orgId: string, documentId: string) =>
+    ["orgs", orgId, "documents", "detail", documentId, "chunks"] as const,
 
   health: ["health"] as const,
 } as const;
