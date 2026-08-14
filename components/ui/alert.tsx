@@ -49,7 +49,7 @@ export function Alert({
   return (
     <div
       className={cn(
-        "flex items-start gap-3 rounded-md border px-3.5 py-3 text-sm",
+        "flex items-start gap-2.5 rounded-md border px-3 py-2.5",
         TONE_STYLES[tone],
         // Focusable so the submit handler can move focus here without adding it
         // to the natural tab order.
@@ -64,7 +64,7 @@ export function Alert({
         aria-hidden
       />
       <div className="min-w-0 space-y-0.5">
-        {title ? <p className="font-medium">{title}</p> : null}
+        {title ? <p className="font-semibold">{title}</p> : null}
         <p className="text-muted-foreground [overflow-wrap:anywhere]">{children}</p>
       </div>
     </div>

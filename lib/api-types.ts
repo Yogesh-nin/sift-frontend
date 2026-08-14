@@ -213,10 +213,138 @@ export interface PendingInvitation {
   invitedBy: Pick<User, "id" | "email" | "name">;
 }
 
+/**
+ * backend: src/orgs/dto/org-detail-response.dto.ts — OrgDetailDto
+ *
+ * `GET /orgs/:orgId`. Exists for the counts: `documentCount` cannot be derived by
+ * a client, because the document list is keyset-paginated and a client only ever
+ * holds one page. `documentLimit` ships with it so the UI can warn *before* a
+ * create fails with 402 rather than after.
+ */
+export interface OrgDetail extends Organization {
+  plan: string;
+  memberCount: number;
+  documentCount: number;
+  documentLimit: number;
+}
+
+/* ---------------------------------------------------------------- *
+ * Documents
+ * ---------------------------------------------------------------- */
+
+/**
+ * backend: src/prisma/schema.prisma — EmbeddingStatus
+ *
+ * Where a document stands relative to its search embeddings. **Every document is
+ * `PENDING` today**: the M3 worker that moves it on doesn't exist yet, so nothing
+ * ever transitions. That is why `lib/documents-config.ts` keeps this off the
+ * screen — see the note there before rendering it anywhere.
+ */
+export type EmbeddingStatus = "PENDING" | "PROCESSING" | "READY" | "FAILED";
+
+/** backend: src/documents/dto/document-response.dto.ts — DocumentAuthorDto */
+export interface DocumentPerson {
+  id: string;
+  name: string | null;
+  email: string;
+}
+
+/**
+ * backend: src/documents/dto/document-response.dto.ts — DocumentSummaryDto
+ *
+ * What the list returns. **`content` is absent by design** — a page of documents
+ * at the maximum length would be a multi-megabyte response for a view that renders
+ * titles. Fetch by id to read one.
+ */
+export interface DocumentSummary {
+  id: string;
+  title: string;
+  /**
+   * Send this back in a PATCH. The backend compare-and-swaps on it, so an edit
+   * built from a stale version is a 409 rather than a silent overwrite.
+   */
+  version: number;
+  embeddingStatus: EmbeddingStatus;
+  createdAt: string;
+  updatedAt: string;
+  createdBy: DocumentPerson;
+  /**
+   * Who last saved an edit — `null` when nobody has, which is a different fact
+   * from "the author edited it". Deliberately not seeded from `createdBy`, so a
+   * UI can show one line or two rather than always two.
+   */
+  updatedBy: DocumentPerson | null;
+}
+
+/** backend: DocumentDto — the summary plus the body. Raw markdown; see `components/documents/markdown.tsx`. */
+export interface Document extends DocumentSummary {
+  /**
+   * **Unsanitized markdown, exactly as some other member of this organization
+   * typed it.** The backend stores it verbatim and says so: escaping is the
+   * renderer's job. Never interpolate this into HTML — it goes through
+   * `<Markdown>` and nowhere else.
+   */
+  content: string;
+}
+
+/** backend: src/documents/dto/document-response.dto.ts — PaginatedDocumentsDto */
+export interface PaginatedDocuments {
+  data: DocumentSummary[];
+  /**
+   * Pass as `?cursor=`. `null` means this was the last page.
+   *
+   * A full page is **not** a reliable signal that more exist — always follow this
+   * instead. Opaque: never parse or construct one. It encodes the sort order, so
+   * a cursor from one ordering is rejected by the other with a 400.
+   */
+  nextCursor: string | null;
+}
+
+/** backend: src/documents/dto/create-document.dto.ts — CreateDocumentDto */
+export interface CreateDocumentPayload {
+  title: string;
+  /** May be empty — a titled placeholder filled in later is a normal thing to make. */
+  content: string;
+}
+
+/**
+ * backend: src/documents/dto/update-document.dto.ts — UpdateDocumentDto
+ *
+ * `version` is **required**, and that is the whole point of it: an optional
+ * version would make lost-update protection something a client opts into.
+ */
+export interface UpdateDocumentPayload {
+  version: number;
+  title?: string;
+  /** Omit to leave the body untouched. Resending identical content is treated as no change. */
+  content?: string;
+}
+
+/** backend: the `?sort=` values on the document list. `created` is the default and the stable one. */
+export type DocumentSort = "created" | "updated";
+
+/** Arguments for one page of the document list. */
+export interface ListDocumentsParams {
+  limit?: number;
+  cursor?: string;
+  /** Case-insensitive substring match on **title only**. Content search is M4. */
+  q?: string;
+  sort?: DocumentSort;
+}
+
 /** backend: src/common/dto/error-response.dto.ts — every error shares this shape. */
 export interface ErrorResponse {
   statusCode: number;
   /** An array when it comes from ValidationPipe, a string otherwise. */
   message: string | string[];
   error: string;
+  /**
+   * Machine-readable context, present only where an endpoint documents it. The
+   * backend allowlists this one key rather than spreading the exception, so
+   * anything here was put there deliberately.
+   *
+   * Known shapes: `PATCH` document 409 → `{ currentVersion, updatedAt }`;
+   * document create 402 → `{ limit }`.
+   */
+  details?: Record<string, unknown>;
 }

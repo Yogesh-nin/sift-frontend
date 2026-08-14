@@ -58,10 +58,10 @@ export function MembersScreen({ orgId }: { orgId: string }) {
         </Alert>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="border-y border-border">
         {model.loading ? (
           <p
-            className="flex items-center gap-2 px-5 py-8 text-sm text-muted-foreground"
+            className="flex items-center gap-2 px-1 py-8 text-sm text-muted-foreground"
             role="status"
           >
             <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -85,7 +85,7 @@ export function MembersScreen({ orgId }: { orgId: string }) {
         ) : (
           // Only reachable if the list request succeeded and came back empty,
           // which shouldn't happen — the request was made by a member.
-          <p className="px-5 py-8 text-sm text-muted-foreground">
+          <p className="px-1 py-8 text-sm text-muted-foreground">
             No members to show.
           </p>
         )}
@@ -95,7 +95,7 @@ export function MembersScreen({ orgId }: { orgId: string }) {
         <section className="mt-10" aria-labelledby="pending-heading">
           <h2
             id="pending-heading"
-            className="mb-1 text-sm font-medium text-foreground"
+            className="text-display mb-1.5 text-lg text-foreground"
           >
             Pending invitations
           </h2>
@@ -104,10 +104,10 @@ export function MembersScreen({ orgId }: { orgId: string }) {
             an unaccepted invitation simply expires after seven days.
           </p>
 
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="border-y border-border">
             {model.invitationsLoading ? (
               <p
-                className="flex items-center gap-2 px-5 py-6 text-sm text-muted-foreground"
+                className="flex items-center gap-2 px-1 py-6 text-sm text-muted-foreground"
                 role="status"
               >
                 <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -116,7 +116,7 @@ export function MembersScreen({ orgId }: { orgId: string }) {
             ) : model.invitations && model.invitations.length > 0 ? (
               <ul className="divide-y divide-border">
                 {model.invitations.map((invitation) => (
-                  <li key={invitation.id} className="px-4 py-4 sm:px-5">
+                  <li key={invitation.id} className="px-1 py-4">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="font-medium text-foreground [overflow-wrap:anywhere]">
                         {invitation.email}
@@ -145,7 +145,7 @@ export function MembersScreen({ orgId }: { orgId: string }) {
                 ))}
               </ul>
             ) : (
-              <p className="px-5 py-6 text-sm text-muted-foreground">
+              <p className="px-1 py-6 text-sm text-muted-foreground">
                 No invitations are waiting to be accepted.
               </p>
             )}

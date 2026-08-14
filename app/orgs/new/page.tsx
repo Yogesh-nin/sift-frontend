@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AppShell } from "@/components/app/app-shell";
+import { AppShell, ContentSurface } from "@/components/app/app-shell";
 import { CreateOrgScreen } from "@/components/orgs/create-org-screen";
 
 export const metadata: Metadata = {
@@ -16,7 +16,9 @@ export const metadata: Metadata = {
 export default function NewOrgPage() {
   return (
     <AppShell>
-      <CreateOrgScreen />
+      <ContentSurface width="prose">
+        <CreateOrgScreen />
+      </ContentSurface>
     </AppShell>
   );
 }

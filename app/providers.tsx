@@ -12,20 +12,38 @@ import { ApiError } from "@/lib/api-client";
 import { clearTokens } from "@/lib/auth";
 
 /**
- * Opt-out for requests where a 401/403 is an *answer*, not a session problem.
+ * Opt-outs for requests where a 401/403 is an *answer*, not a session problem.
  *
- * Set `meta: { skipAuthRedirect: true }` on a mutation and the global handler
- * leaves it alone. The auth endpoints need this: a 401 from `POST /auth/login`
- * means "wrong password" and must render inline, not clear the token and
- * navigate; a 403 from `POST /auth/signup` means "this invitation belongs to
- * another email" and must certainly not bounce the user to /orgs.
+ * `skipAuthRedirect` disables **both** redirects. The auth endpoints need it: a
+ * 401 from `POST /auth/login` means "wrong password" and must render inline, not
+ * clear the token and navigate; a 403 from `POST /auth/signup` means "this
+ * invitation belongs to another email" and must certainly not bounce to /orgs.
+ *
+ * `skipForbiddenRedirect` disables only the 403 half, and is the one most routes
+ * want. The document endpoints are the clearest case: a 403 there means "you can
+ * read this but didn't write it", which is a fact about one document — sending
+ * that user to the org picker would eject them from an organization they are
+ * plainly a member of. Their 401s are still real expired sessions and must still
+ * route to /login, which is exactly what the blunt flag would have suppressed.
  */
 declare module "@tanstack/react-query" {
   interface Register {
-    mutationMeta: { skipAuthRedirect?: boolean };
-    queryMeta: { skipAuthRedirect?: boolean };
+    mutationMeta: {
+      skipAuthRedirect?: boolean;
+      skipForbiddenRedirect?: boolean;
+    };
+    queryMeta: {
+      skipAuthRedirect?: boolean;
+      skipForbiddenRedirect?: boolean;
+    };
   }
 }
+
+/** Neither flag set is the default: both redirects apply. */
+type RedirectPolicy = {
+  skipAuthRedirect?: boolean;
+  skipForbiddenRedirect?: boolean;
+};
 
 /**
  * The two auth redirects from CLAUDE.md's conventions, in one place so no
@@ -36,8 +54,13 @@ declare module "@tanstack/react-query" {
  *
  * Returns whether it handled the error, so callers can skip their own handling.
  */
-function handleAuthError(error: unknown, redirect: (href: string) => void): boolean {
+function handleAuthError(
+  error: unknown,
+  redirect: (href: string) => void,
+  policy: RedirectPolicy = {},
+): boolean {
   if (!(error instanceof ApiError)) return false;
+  if (policy.skipAuthRedirect) return false;
 
   if (error.isUnauthorized) {
     // By the time a 401 reaches here, `api-client` has already tried to refresh
@@ -48,6 +71,7 @@ function handleAuthError(error: unknown, redirect: (href: string) => void): bool
   }
 
   if (error.isForbidden) {
+    if (policy.skipForbiddenRedirect) return false;
     // The user is authenticated but isn't a member of the org in the URL (or
     // lacks the role). Either way /orgs is where they can pick a valid one.
     redirect("/orgs");
@@ -67,14 +91,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
       new QueryClient({
         queryCache: new QueryCache({
           onError: (error, query) => {
-            if (query.meta?.skipAuthRedirect) return;
-            handleAuthError(error, (href) => router.replace(href));
+            handleAuthError(error, (href) => router.replace(href), query.meta);
           },
         }),
         mutationCache: new MutationCache({
           onError: (error, _variables, _context, mutation) => {
-            if (mutation.meta?.skipAuthRedirect) return;
-            handleAuthError(error, (href) => router.replace(href));
+            handleAuthError(
+              error,
+              (href) => router.replace(href),
+              mutation.meta,
+            );
           },
         }),
         defaultOptions: {

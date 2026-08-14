@@ -57,7 +57,7 @@ export function MemberRow({
   const displayName = member.user.name ?? member.user.email;
 
   return (
-    <li className="flex items-center gap-3.5 px-4 py-4 sm:px-5">
+    <li className="flex items-center gap-3.5 px-1 py-4">
       <span
         className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground"
         aria-hidden

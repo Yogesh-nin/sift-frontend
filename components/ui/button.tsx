@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
   cn(
-    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md",
-    "text-sm font-medium transition-colors",
+    "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md",
+    "font-semibold transition-colors",
     // Disabled buttons stay in the tab order visually but are inert; the reduced
     // opacity is paired with the real `disabled` attribute, never a substitute.
     "disabled:pointer-events-none disabled:opacity-60",
@@ -16,20 +16,25 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        // Fluent moves *down* its brand ramp on hover and further on press,
+        // rather than fading the fill with opacity — an opacity hover lets the
+        // surface behind bleed through and shifts the button's hue.
         primary:
-          "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/95",
+          "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+          "bg-destructive text-destructive-foreground hover:brightness-90 active:brightness-85",
         outline:
-          "border border-control bg-card text-foreground hover:bg-muted",
-        ghost: "text-foreground hover:bg-muted",
+          "border border-control bg-card text-foreground hover:bg-muted active:bg-border",
+        ghost: "text-foreground hover:bg-muted active:bg-border",
         link: "text-primary underline underline-offset-4 hover:no-underline",
       },
       size: {
-        sm: "h-9 px-3",
-        md: "h-11 px-4",
-        lg: "h-12 px-6 text-base",
-        icon: "size-10",
+        // Fluent: small 24px, medium 32px, large 40px. Medium is the default
+        // everywhere; this system is dense by design.
+        sm: "h-7 px-2.5",
+        md: "h-8 px-3",
+        lg: "h-10 px-4",
+        icon: "size-8",
       },
       block: {
         true: "w-full",

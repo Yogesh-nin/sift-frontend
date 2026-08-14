@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ContentSurface } from "@/components/app/app-shell";
 import { OrgSettingsScreen } from "@/components/orgs/org-settings-screen";
 
 export const metadata: Metadata = {
@@ -11,5 +12,9 @@ export default async function OrgSettingsPage({
 }: PageProps<"/orgs/[orgId]/settings">) {
   const { orgId } = await params;
 
-  return <OrgSettingsScreen orgId={orgId} />;
+  return (
+    <ContentSurface width="prose">
+      <OrgSettingsScreen orgId={orgId} />
+    </ContentSurface>
+  );
 }

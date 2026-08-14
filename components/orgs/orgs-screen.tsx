@@ -116,10 +116,10 @@ export function OrgsScreen() {
         </Alert>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="border-y border-border">
         {model.loading ? (
           <p
-            className="flex items-center gap-2 px-5 py-8 text-sm text-muted-foreground"
+            className="flex items-center gap-2 px-1 py-8 text-sm text-muted-foreground"
             role="status"
           >
             <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -131,7 +131,7 @@ export function OrgsScreen() {
               <li key={org.id}>
                 <Link
                   href={`/orgs/${org.id}`}
-                  className="flex items-center gap-3.5 px-4 py-4 hover:bg-muted sm:px-5"
+                  className="flex items-center gap-3.5 px-1 py-4 transition-colors hover:bg-primary-subtle"
                 >
                   <span
                     className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
@@ -164,15 +164,17 @@ export function OrgsScreen() {
         ) : (
           // Reachable in practice: signup creates an org, but an owner can be
           // removed from one, and a person can leave every org they joined.
-          <div className="px-5 py-10 text-center">
-            <p className="text-sm font-medium text-foreground">
+          // Left-aligned like every other empty state in the product: a centred
+          // block inside a ruled list reads as a card that lost its border.
+          <div className="px-1 py-12">
+            <p className="text-display text-xl text-foreground">
               You&rsquo;re not in any organization yet
             </p>
-            <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-muted-foreground">
               Create one to start a knowledge base, or ask a colleague to invite
               you to theirs.
             </p>
-            <Button asChild className="mt-5">
+            <Button asChild className="mt-6">
               <Link href="/orgs/new">
                 <Plus className="size-4" aria-hidden />
                 New organization

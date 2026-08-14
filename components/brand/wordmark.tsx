@@ -41,11 +41,12 @@ export function BrandGlyph({ className }: { className?: string }) {
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <BrandGlyph className="size-6 text-primary" />
-      <span className="text-lg font-semibold tracking-tight text-foreground">
-        {PRODUCT_NAME}
-      </span>
+    // Colour is inherited, not set: the wordmark sits on the brand top bar in the
+    // app and on the page ground in the auth screens, and hardcoding either one
+    // makes it invisible in the other.
+    <span className={cn("inline-flex items-center gap-2", className)}>
+      <BrandGlyph className="size-5" />
+      <span className="text-title-3">{PRODUCT_NAME}</span>
     </span>
   );
 }

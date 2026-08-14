@@ -1,22 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Settings, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { PageHeading } from "@/components/app/app-shell";
 import { RoleBadge } from "@/components/orgs/role-badge";
+import { useOrgDetail } from "@/lib/hooks/use-documents";
 import { useOrgMembers } from "@/lib/hooks/use-org-members";
 import { useOrgMembership } from "@/lib/hooks/use-org-membership";
 
 /**
  * `/orgs/[orgId]` — where switching organizations lands.
  *
- * Deliberately thin. Documents, search, and chat are M2–M5 on the backend and
- * have no endpoints, so this shows what genuinely exists and names what doesn't
- * rather than laying out a grid of dead tiles.
+ * Deliberately thin. Search and chat are M4–M5 on the backend and have no
+ * endpoints, so this shows what genuinely exists and names what doesn't rather
+ * than laying out a grid of dead tiles.
+ *
+ * The sections are ruled rows, not tiles. A grid of same-size cards carrying an
+ * icon, a heading and a line of text is the dashboard default, and it makes three
+ * things of very different weight look identical — this organization's entire
+ * body of writing sits next to a screen that renames it. Rows put the count in a
+ * mono spine, which is the real difference between them and is also how the
+ * document list reads one level down.
  */
 export function OrgOverviewScreen({ orgId }: { orgId: string }) {
   const { membership, role, canManageMembers } = useOrgMembership(orgId);
   const { data: members } = useOrgMembers(orgId);
+  // `documentCount` can't be derived from the document list — it is keyset
+  // paginated, so a client only ever holds one page. Hence the dedicated endpoint.
+  const { data: orgDetail } = useOrgDetail(orgId);
+  const documentCount = orgDetail?.documentCount;
 
   return (
     <>
@@ -30,55 +42,99 @@ export function OrgOverviewScreen({ orgId }: { orgId: string }) {
         ) : null}
       </PageHeading>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Link
+      <ul className="ledger-rows">
+        <SectionRow
+          href={`/orgs/${orgId}/documents`}
+          count={
+            documentCount === undefined
+              ? undefined
+              : `${documentCount.toLocaleString("en")} ${documentCount === 1 ? "document" : "documents"}`
+          }
+          label="Documents"
+          description={
+            documentCount === 0
+              ? "Nothing written yet — add the first one."
+              : "Shared knowledge, written in Markdown and readable by everyone here."
+          }
+        />
+
+        <SectionRow
           href={`/orgs/${orgId}/members`}
-          className="group rounded-xl border border-border bg-card p-5 hover:border-control"
-        >
-          <span className="flex size-9 items-center justify-center rounded-md bg-muted text-muted-foreground">
-            <Users className="size-4" aria-hidden />
-          </span>
-          <h2 className="mt-4 flex items-center gap-1.5 font-medium text-foreground">
-            Members
+          count={
+            members
+              ? `${members.length.toLocaleString("en")} ${members.length === 1 ? "person" : "people"}`
+              : undefined
+          }
+          label="Members"
+          description="Who belongs to this organization, and what they can do."
+        />
+
+        {canManageMembers ? (
+          <SectionRow
+            href={`/orgs/${orgId}/settings`}
+            label="Settings"
+            description="Rename this organization."
+          />
+        ) : null}
+      </ul>
+
+      <div className="mt-10 border-t border-border pt-6">
+        <p className="max-w-[68ch] text-sm leading-relaxed text-muted-foreground">
+          Search and the chat copilot aren&rsquo;t built yet — they arrive with
+          the next backend milestones and will appear here as sections of this
+          organization.
+        </p>
+      </div>
+    </>
+  );
+}
+
+/**
+ * One section of the organization, as a line in a table of contents.
+ *
+ * The count is set right, against the rule's end, the way a folio number is —
+ * *not* in the left spine the document list uses. That difference is deliberate:
+ * a left spine only works when every row has something to put in it, and two of
+ * these three have nothing to count. Ranging the figures right lets a row without
+ * one simply end early, instead of opening a blank gutter in front of its label
+ * and making the whole list look mis-indented.
+ */
+function SectionRow({
+  href,
+  count,
+  label,
+  description,
+}: {
+  href: string;
+  count?: string;
+  label: string;
+  description: string;
+}) {
+  return (
+    <li>
+      <Link
+        href={href}
+        className="group -mx-3 flex items-baseline gap-6 rounded-md px-3 py-5 transition-colors hover:bg-primary-subtle"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5 font-medium text-foreground">
+            {label}
             <ArrowRight
               className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
               aria-hidden
             />
-          </h2>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            {members
-              ? `${members.length} ${members.length === 1 ? "person" : "people"} in this organization.`
-              : "Who belongs to this organization, and what they can do."}
-          </p>
-        </Link>
+          </span>
+          <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">
+            {description}
+          </span>
+        </span>
 
-        {canManageMembers ? (
-          <Link
-            href={`/orgs/${orgId}/settings`}
-            className="group rounded-xl border border-border bg-card p-5 hover:border-control"
-          >
-            <span className="flex size-9 items-center justify-center rounded-md bg-muted text-muted-foreground">
-              <Settings className="size-4" aria-hidden />
-            </span>
-            <h2 className="mt-4 flex items-center gap-1.5 font-medium text-foreground">
-              Settings
-              <ArrowRight
-                className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                aria-hidden
-              />
-            </h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Rename this organization.
-            </p>
-          </Link>
+        {count ? (
+          <span className="shrink-0 font-mono text-xs tracking-wide text-muted-foreground uppercase transition-colors group-hover:text-primary">
+            {count}
+          </span>
         ) : null}
-      </div>
-
-      <p className="mt-8 max-w-prose text-sm leading-relaxed text-muted-foreground">
-        Documents, search, and the chat copilot aren&rsquo;t built yet — they
-        arrive with the next backend milestones and will appear here as sections
-        of this organization.
-      </p>
-    </>
+      </Link>
+    </li>
   );
 }

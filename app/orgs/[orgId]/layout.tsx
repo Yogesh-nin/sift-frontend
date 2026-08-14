@@ -1,6 +1,5 @@
 import { AppShell } from "@/components/app/app-shell";
 import { OrgMembershipGate } from "@/components/orgs/org-membership-gate";
-import { OrgNav } from "@/components/orgs/org-nav";
 
 /**
  * The frame every org-scoped screen hangs off — and the reason `orgId` is in the
@@ -22,7 +21,7 @@ export default async function OrgLayout({
   const { orgId } = await params;
 
   return (
-    <AppShell orgId={orgId} nav={<OrgNav orgId={orgId} />}>
+    <AppShell orgId={orgId}>
       <OrgMembershipGate orgId={orgId}>{children}</OrgMembershipGate>
     </AppShell>
   );

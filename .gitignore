@@ -70,3 +70,6 @@ PRODUCT.md
 .vscode/
 .idea/
 *.swp
+
+# design review screenshots (impeccable inspection rounds)
+/.shots

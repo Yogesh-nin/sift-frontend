@@ -39,10 +39,10 @@ export function SessionsScreen() {
         </Alert>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="border-y border-border">
         {model.loading ? (
           <p
-            className="flex items-center gap-2 px-5 py-8 text-sm text-muted-foreground"
+            className="flex items-center gap-2 px-1 py-8 text-sm text-muted-foreground"
             role="status"
           >
             <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -63,7 +63,7 @@ export function SessionsScreen() {
           // Practically unreachable — the request that fetched this list came
           // from a session, so there is always at least one. Rendered anyway,
           // because "unreachable" and "never rendered" are different claims.
-          <p className="px-5 py-8 text-sm text-muted-foreground">
+          <p className="px-1 py-8 text-sm text-muted-foreground">
             No active sessions.
           </p>
         )}

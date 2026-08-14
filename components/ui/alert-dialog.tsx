@@ -25,6 +25,15 @@ export interface AlertDialogProps {
   confirmVariant?: ButtonProps["variant"];
   onConfirm: () => void;
   loading?: boolean;
+  /**
+   * Why the confirmed action failed, shown inside the dialog.
+   *
+   * This exists because a dialog that stays open after a failure has to explain
+   * itself *here*. The overlay covers the page, so an error rendered by the
+   * calling screen is behind it — the user sees a re-enabled destructive button
+   * and no reason, which reads as "nothing happened, click it again".
+   */
+  error?: React.ReactNode;
 }
 
 export function AlertDialog({
@@ -37,6 +46,7 @@ export function AlertDialog({
   confirmVariant = "primary",
   onConfirm,
   loading = false,
+  error,
 }: AlertDialogProps) {
   return (
     <AlertDialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -54,6 +64,17 @@ export function AlertDialog({
           <AlertDialogPrimitive.Description className="mt-2 text-sm leading-relaxed text-muted-foreground">
             {description}
           </AlertDialogPrimitive.Description>
+
+          {error ? (
+            // `alert` so it is announced the moment it appears — the dialog's own
+            // description was announced on open and will not be read again.
+            <div
+              role="alert"
+              className="mt-4 rounded-md border border-destructive/40 bg-destructive-subtle px-3 py-2.5 text-sm leading-relaxed text-foreground"
+            >
+              {error}
+            </div>
+          ) : null}
 
           <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <AlertDialogPrimitive.Cancel asChild>

@@ -53,3 +53,25 @@ export function absoluteTime(iso: string): string {
     timeStyle: "short",
   });
 }
+
+/**
+ * "13 Aug", or "13 Aug 2025" once it isn't this year — the ledger spine's date.
+ *
+ * Deliberately absolute where `relativeTime` is fuzzy. A column of "2 days ago" /
+ * "last week" / "3 minutes ago" is ragged and unalignable; a column of dates is
+ * the thing an index actually is, and it stays honest at the bottom of a long
+ * list where "a year ago" has stopped saying anything useful.
+ *
+ * Unlike `relativeTime` this does not depend on `now`, so it is safe to render on
+ * the server without risking a hydration mismatch.
+ */
+export function shortDate(iso: string, now: number = Date.now()): string {
+  const date = new Date(iso);
+  const sameYear = date.getFullYear() === new Date(now).getFullYear();
+
+  return date.toLocaleDateString(LOCALE, {
+    day: "numeric",
+    month: "short",
+    ...(sameYear ? {} : { year: "numeric" }),
+  });
+}

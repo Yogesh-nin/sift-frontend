@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ContentSurface } from "@/components/app/app-shell";
 import { OrgOverviewScreen } from "@/components/orgs/org-overview-screen";
 
 export const metadata: Metadata = {
@@ -16,5 +17,9 @@ export default async function OrgOverviewPage({
 }: PageProps<"/orgs/[orgId]">) {
   const { orgId } = await params;
 
-  return <OrgOverviewScreen orgId={orgId} />;
+  return (
+    <ContentSurface>
+      <OrgOverviewScreen orgId={orgId} />
+    </ContentSurface>
+  );
 }

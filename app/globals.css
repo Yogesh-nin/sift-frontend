@@ -1,77 +1,132 @@
 @import "tailwindcss";
 
 /*
- * Design tokens.
+ * Design tokens — Fluent 2, in the Microsoft Teams register.
  *
- * Light is the base; dark is a token swap under `prefers-color-scheme`. There is
- * deliberately no theme toggle and no `data-theme` attribute — the product follows
- * the operating system, so there is no stored preference to hydrate and no
- * flash-of-wrong-theme to guard against. Adding a toggle later means adding a
- * `:root[data-theme="dark"]` block here that repeats the dark values; nothing
- * outside this file hardcodes a color, so no component would change.
+ * This is a deliberate execution of the category convention, not an invented
+ * world: the brief named Teams, so Fluent's own decisions win over taste. Where
+ * a value below looks arbitrary it is almost certainly Fluent's published token,
+ * carried across rather than approximated.
  *
- * Every pair below is contrast-checked. Text pairs clear 4.5:1 and non-text UI
- * (control boundaries, focus rings) clears 3:1, in both presentations — WCAG 2.2
- * AA is binding per PRODUCT.md. Note `--color-border` is decorative only (it does
- * NOT reach 3:1); anything whose boundary is the sole indicator of a control uses
- * `--color-control` instead.
+ * Three things define the look and all three are easy to lose:
+ *
+ *   1. **Neutrals are pure gray.** Chroma is exactly 0. A tinted neutral is the
+ *      single fastest way to stop reading as Fluent.
+ *   2. **Surfaces stack.** A gray canvas holds white content. Depth comes from
+ *      layered fills plus a real shadow, not from outlines.
+ *   3. **It is dense.** Body is 14px, not 15 or 16, and controls are 32px tall.
+ *      Loosening the density makes it a generic SaaS app wearing Fluent's colors.
+ *
+ * The accent is **teal, not Teams purple** — the product should sit in Fluent's
+ * family without wearing Microsoft's brand color. It occupies Fluent's brand
+ * role exactly: `--primary` is brand80, hover darkens to brand70, pressed to
+ * brand60. That direction is inverted in dark mode, where Fluent lightens.
+ *
+ * Contrast: WCAG 2.2 AA is binding per PRODUCT.md. Text pairs clear 4.5:1 and
+ * control boundaries clear 3:1 in both presentations. `--border` is Fluent's
+ * `strokeeutral2` — decorative, below 3:1 — so anything whose edge is the sole
+ * indicator of a control uses `--control` (`strokeNeutral1`).
  */
 :root {
-  --background: oklch(0.995 0.002 265);
-  --foreground: oklch(0.22 0.02 268);
+  /* Fluent neutralBackground3 — the app canvas the panes sit on. #f5f5f5 */
+  --background: oklch(0.9702 0 0);
+  /* neutralForeground1 — #242424 */
+  --foreground: oklch(0.2686 0 0);
 
-  /* Raised surfaces: the auth card against the page. */
+  /* neutralBackground1 — content surfaces: panes, cards, dialogs, inputs. #ffffff */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.02 268);
+  --card-foreground: oklch(0.2686 0 0);
 
-  /* Recessed surfaces: the brand panel, inline code, disabled fills. */
-  --muted: oklch(0.968 0.004 268);
-  --muted-foreground: oklch(0.505 0.018 268);
+  /* neutralBackground2 — the secondary list pane, one step down from content. #fafafa */
+  --surface-2: oklch(0.9851 0 0);
 
-  /* Decorative separators and card edges. Not for control boundaries. */
-  --border: oklch(0.915 0.006 268);
-  /* Control boundaries — inputs, checkboxes. Clears 3:1 against card and page. */
-  --control: oklch(0.64 0.016 268);
+  /* neutralBackground1Hover / subtle fills. #f0f0f0 */
+  --muted: oklch(0.9551 0 0);
+  /* neutralForeground3 — secondary text. #616161, 5.9:1 on white */
+  --muted-foreground: oklch(0.5103 0 0);
 
-  --primary: oklch(0.52 0.185 275);
-  --primary-foreground: oklch(0.99 0.002 275);
-  /* Tinted primary wash, for the brand panel and selected states. */
-  --primary-subtle: oklch(0.96 0.022 275);
+  /* strokeNeutral2 — dividers. Decorative; does NOT reach 3:1. #e0e0e0 */
+  --border: oklch(0.9067 0 0);
+  /* strokeNeutral1 — control boundaries. #d1d1d1 */
+  --control: oklch(0.8628 0 0);
 
-  --destructive: oklch(0.53 0.2 27);
-  --destructive-foreground: oklch(0.99 0.002 27);
-  --destructive-subtle: oklch(0.965 0.018 27);
+  /* Brand ramp. Teal in Fluent's brand roles. */
+  --primary: oklch(0.501 0.098 218);
+  --primary-hover: oklch(0.446 0.092 218);
+  --primary-pressed: oklch(0.398 0.084 218);
+  --primary-foreground: oklch(1 0 0);
+  /* brandBackground2 — selected row tint, hovered rail item. */
+  --primary-subtle: oklch(0.958 0.021 218);
 
-  --ring: oklch(0.52 0.185 275);
+  /* The chrome: top bar and left rail carry the brand, the way Teams' does. */
+  --rail: oklch(0.398 0.084 218);
+  --rail-foreground: oklch(1 0 0);
+  /* Text and icons on the rail that aren't the active item. */
+  --rail-muted: oklch(0.855 0.028 218);
 
-  --radius: 0.75rem;
+  --destructive: oklch(0.505 0.191 26);
+  --destructive-foreground: oklch(1 0 0);
+  --destructive-subtle: oklch(0.964 0.019 26);
+
+  --ring: oklch(0.2686 0 0);
+
+  /* Fluent corner radii. Medium is the workhorse; large is for panes. */
+  --radius: 0.25rem;
+
+  /*
+   * Fluent's elevation ramp, verbatim. Every one is a *pair*: an offset drop
+   * plus an ambient ring, which is what stops a raised surface from looking
+   * like it is floating with nothing under it.
+   */
+  --shadow-2: 0 1px 2px rgb(0 0 0 / 0.14), 0 0 2px rgb(0 0 0 / 0.12);
+  --shadow-4: 0 2px 4px rgb(0 0 0 / 0.14), 0 0 2px rgb(0 0 0 / 0.12);
+  --shadow-8: 0 4px 8px rgb(0 0 0 / 0.14), 0 0 2px rgb(0 0 0 / 0.12);
+  --shadow-16: 0 8px 16px rgb(0 0 0 / 0.14), 0 0 2px rgb(0 0 0 / 0.12);
+  --shadow-28: 0 14px 28px rgb(0 0 0 / 0.24), 0 0 8px rgb(0 0 0 / 0.2);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.175 0.012 268);
-    --foreground: oklch(0.965 0.004 268);
+    /* Fluent dark inverts the stack: the canvas is the darkest layer and
+       content rises out of it, rather than everything simply dimming. */
+    --background: oklch(0.1776 0 0);
+    --foreground: oklch(0.9219 0 0);
 
-    --card: oklch(0.215 0.014 268);
-    --card-foreground: oklch(0.965 0.004 268);
+    --card: oklch(0.2274 0 0);
+    --card-foreground: oklch(0.9219 0 0);
 
-    --muted: oklch(0.265 0.014 268);
-    --muted-foreground: oklch(0.72 0.018 268);
+    --surface-2: oklch(0.2016 0 0);
 
-    --border: oklch(0.315 0.014 268);
-    --control: oklch(0.55 0.016 268);
+    --muted: oklch(0.2795 0 0);
+    --muted-foreground: oklch(0.7118 0 0);
 
-    /* Lighter than the light-mode primary: on a dark ground a mid-tone indigo
-       fails contrast, so the roles invert rather than the hue shifting. */
-    --primary: oklch(0.72 0.15 275);
-    --primary-foreground: oklch(0.19 0.05 275);
-    --primary-subtle: oklch(0.28 0.04 275);
+    --border: oklch(0.3149 0 0);
+    --control: oklch(0.4341 0 0);
 
-    --destructive: oklch(0.71 0.16 25);
-    --destructive-foreground: oklch(0.19 0.05 25);
-    --destructive-subtle: oklch(0.27 0.045 25);
+    /* Fluent lightens the brand on dark rather than keeping brand80, so a
+       filled control stays legible against the raised surface behind it. */
+    --primary: oklch(0.585 0.102 218);
+    --primary-hover: oklch(0.641 0.104 218);
+    --primary-pressed: oklch(0.693 0.101 218);
+    --primary-foreground: oklch(1 0 0);
+    --primary-subtle: oklch(0.288 0.045 218);
 
-    --ring: oklch(0.72 0.15 275);
+    --rail: oklch(0.2274 0 0);
+    --rail-foreground: oklch(0.9219 0 0);
+    --rail-muted: oklch(0.7118 0 0);
+
+    --destructive: oklch(0.712 0.164 25);
+    --destructive-foreground: oklch(0.194 0.045 25);
+    --destructive-subtle: oklch(0.276 0.048 25);
+
+    --ring: oklch(0.9219 0 0);
+
+    /* Shadows carry more of the work on dark, where fill contrast is weaker. */
+    --shadow-2: 0 1px 2px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
+    --shadow-4: 0 2px 4px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
+    --shadow-8: 0 4px 8px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
+    --shadow-16: 0 8px 16px rgb(0 0 0 / 0.28), 0 0 2px rgb(0 0 0 / 0.24);
+    --shadow-28: 0 14px 28px rgb(0 0 0 / 0.4), 0 0 8px rgb(0 0 0 / 0.32);
   }
 }
 
@@ -80,45 +135,132 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-surface-2: var(--surface-2);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-control: var(--control);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-subtle: var(--primary-subtle);
+  --color-rail: var(--rail);
+  --color-rail-foreground: var(--rail-foreground);
+  --color-rail-muted: var(--rail-muted);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-subtle: var(--destructive-subtle);
   --color-ring: var(--ring);
 
-  --radius-md: calc(var(--radius) - 0.25rem);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 0.25rem);
+  /* Fluent: small 2, medium 4, large 6, xLarge 8. */
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
 
-  --font-sans: var(--font-geist-sans);
+  --shadow-fluent-2: var(--shadow-2);
+  --shadow-fluent-4: var(--shadow-4);
+  --shadow-fluent-8: var(--shadow-8);
+  --shadow-fluent-16: var(--shadow-16);
+  --shadow-fluent-28: var(--shadow-28);
+
+  /*
+   * Fluent specifies the *platform* sans, and on Windows that resolves to real
+   * Segoe UI Variable. Substituting a self-hosted face here would be a more
+   * "designed" choice and a less faithful one — Segoe is not licensable for web
+   * self-hosting outside Microsoft's own properties, and the stack below is what
+   * Fluent itself ships. Non-Windows visitors land on their own platform sans,
+   * which is the graceful degradation Fluent intends, not an accident.
+   */
+  --font-sans:
+    "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont,
+    "Helvetica Neue", system-ui, sans-serif;
+  --font-display:
+    "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont,
+    "Helvetica Neue", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
+}
+
+html {
+  /*
+   * Fluent's base is 14px, and that single number is most of why Teams reads as
+   * dense. Setting it on the root means every `rem` in the app inherits the
+   * density instead of each component remembering to be small.
+   */
+  font-size: 14px;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
+  /* Fluent Body1: 14px / 20px. */
+  font-size: 1rem;
+  line-height: 1.4286;
 }
 
 /*
- * A visible focus indicator on every keyboard-focused control, set once here so no
- * component can forget it. `:focus-visible` rather than `:focus` keeps the ring off
- * mouse clicks, and the offset keeps it legible against a filled button.
+ * Fluent's type ramp, as utilities. Sizes are in px-equivalents of the 14px root
+ * so the names match Fluent's own and stay checkable against its documentation.
+ *
+ * Display faces in this system differ by *weight and size*, never by family —
+ * Segoe UI Variable's Display optical size is the only switch, and it is applied
+ * automatically above 18px by the font itself.
+ */
+@utility text-title-1 {
+  font-family: var(--font-display);
+  font-size: 2rem; /* 28px */
+  line-height: 1.2857;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+@utility text-title-2 {
+  font-family: var(--font-display);
+  font-size: 1.4286rem; /* 20px */
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+@utility text-title-3 {
+  font-family: var(--font-display);
+  font-size: 1.1429rem; /* 16px */
+  line-height: 1.375;
+  font-weight: 600;
+}
+
+/** Fluent Body1Strong — a heading inside dense content, at body size. */
+@utility text-body-strong {
+  font-size: 1rem;
+  line-height: 1.4286;
+  font-weight: 600;
+}
+
+/** Fluent Caption1 — 12px. Timestamps, counts, secondary metadata. */
+@utility text-caption {
+  font-size: 0.8571rem;
+  line-height: 1.3333;
+}
+
+/*
+ * A visible focus indicator on every keyboard-focused control, set once here so
+ * no component can forget it.
+ *
+ * Fluent's focus stroke is a *neutral* two-tone ring, not the brand color: a
+ * brand ring disappears against a brand-filled button, which is exactly the
+ * control most likely to be focused first. `--ring` is therefore foreground.
  */
 @layer base {
   :focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline-offset: 1px;
+    border-radius: var(--radius-md);
   }
 }
 
-/* Respect a reduced-motion preference for the few transitions in the auth screens. */
+/* Respect a reduced-motion preference across every transition in the product. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

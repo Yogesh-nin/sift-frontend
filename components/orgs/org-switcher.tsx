@@ -35,15 +35,13 @@ export function OrgSwitcher({ currentOrgId }: { currentOrgId: string }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-foreground hover:bg-muted">
-        <Building2 className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      {/* Tinted from the brand bar it sits on, not from the page beneath it. */}
+      <DropdownMenuTrigger className="flex min-w-0 items-center gap-2 rounded-md px-2.5 py-1.5 font-semibold text-rail-foreground transition-colors hover:bg-rail-foreground/15 focus-visible:outline-rail-foreground">
+        <Building2 className="size-4 shrink-0 opacity-80" aria-hidden />
         <span className="truncate">
           {current?.name ?? (isPending ? "Loading…" : "Organization")}
         </span>
-        <ChevronsUpDown
-          className="size-4 shrink-0 text-muted-foreground"
-          aria-hidden
-        />
+        <ChevronsUpDown className="size-4 shrink-0 opacity-80" aria-hidden />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="max-w-[min(20rem,calc(100vw-2rem))]">

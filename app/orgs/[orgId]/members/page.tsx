@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ContentSurface } from "@/components/app/app-shell";
 import { MembersScreen } from "@/components/orgs/members-screen";
 
 export const metadata: Metadata = {
@@ -11,5 +12,9 @@ export default async function MembersPage({
 }: PageProps<"/orgs/[orgId]/members">) {
   const { orgId } = await params;
 
-  return <MembersScreen orgId={orgId} />;
+  return (
+    <ContentSurface>
+      <MembersScreen orgId={orgId} />
+    </ContentSurface>
+  );
 }

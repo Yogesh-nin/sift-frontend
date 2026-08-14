@@ -13,5 +13,23 @@ export const queryKeys = {
   myInvitations: ["invitations", "mine"] as const,
   orgMembers: (orgId: string) => ["orgs", orgId, "members"] as const,
   orgInvitations: (orgId: string) => ["orgs", orgId, "invitations"] as const,
+  /** The org row itself, with its counts — `GET /orgs/:orgId`. */
+  orgDetail: (orgId: string) => ["orgs", orgId, "detail"] as const,
+
+  /**
+   * Everything under one org's documents. Invalidating this prefix catches every
+   * filtered/sorted list *and* every individual document at once, which is what a
+   * delete needs — a title can appear in caches the mutation never saw.
+   */
+  documents: (orgId: string) => ["orgs", orgId, "documents"] as const,
+  /**
+   * One page-set of the list. The filters are part of the key, so searching does
+   * not overwrite the unfiltered list's cache and going back to it is instant.
+   */
+  documentList: (orgId: string, filters: { q?: string; sort?: string }) =>
+    ["orgs", orgId, "documents", "list", filters] as const,
+  document: (orgId: string, documentId: string) =>
+    ["orgs", orgId, "documents", "detail", documentId] as const,
+
   health: ["health"] as const,
 } as const;

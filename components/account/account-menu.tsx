@@ -24,7 +24,10 @@ export function AccountMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="flex size-9 shrink-0 items-center justify-center rounded-full border border-control bg-card text-sm font-medium text-foreground hover:bg-muted"
+        // Sits on the brand top bar, so it is tinted from the bar rather than
+        // from the page: a card-coloured control up here reads as a hole punched
+        // in the header.
+        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-rail-foreground/15 font-semibold text-rail-foreground transition-colors hover:bg-rail-foreground/25 focus-visible:outline-rail-foreground"
         aria-label="Account menu"
       >
         {/* An initial where we have a name, an icon where we don't — never a
@@ -33,7 +36,7 @@ export function AccountMenu() {
         {user?.name ? (
           user.name.trim().charAt(0).toUpperCase()
         ) : (
-          <UserRound className="size-4 text-muted-foreground" aria-hidden />
+          <UserRound className="size-4" aria-hidden />
         )}
       </DropdownMenuTrigger>
 

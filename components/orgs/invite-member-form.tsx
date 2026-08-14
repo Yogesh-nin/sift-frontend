@@ -25,10 +25,12 @@ export function InviteMemberForm({ orgId }: { orgId: string }) {
 
   return (
     <section
-      className="rounded-xl border border-border bg-card p-5"
+      // No top rule: this sits directly under `PageHeading`, which already closes
+      // itself with one. Adding another put two parallel hairlines a few pixels
+      // apart with nothing between them.
       aria-labelledby="invite-heading"
     >
-      <h2 id="invite-heading" className="font-medium text-foreground">
+      <h2 id="invite-heading" className="text-display text-lg text-foreground">
         Invite someone
       </h2>
       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">

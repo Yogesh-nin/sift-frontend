@@ -33,7 +33,7 @@ export function SessionRow({ session, busy, onRevoke }: SessionRowProps) {
   const label = deviceLabel(session.userAgent);
 
   return (
-    <li className="flex items-start gap-3.5 px-4 py-4 sm:px-5">
+    <li className="flex items-start gap-3.5 px-1 py-4">
       <DeviceIcon userAgent={session.userAgent} />
 
       <div className="min-w-0 flex-1">
