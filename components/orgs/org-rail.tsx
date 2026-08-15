@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Home, Settings, Users, type LucideIcon } from "lucide-react";
+import {
+  FileText,
+  Home,
+  Search,
+  Settings,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useOrgMembership } from "@/lib/hooks/use-org-membership";
 
@@ -13,10 +20,10 @@ import { useOrgMembership } from "@/lib/hooks/use-org-membership";
  * pill *and* a brand bar on the leading edge. Both, not one: the bar alone is a
  * 3px colour cue, and colour is never allowed to be the sole carrier of state.
  *
- * Only sections that exist are listed. Search and chat are M4–M5 in the backend
- * roadmap and have no endpoints yet, so there are no greyed-out rail items for
- * them — a disabled tab is a promise, and this navigation shouldn't make promises
- * on the backend's behalf.
+ * Only sections that exist are listed. Chat is M5 in the backend roadmap and has
+ * no endpoint yet, so there is no greyed-out rail item for it — a disabled tab is
+ * a promise, and this navigation shouldn't make promises on the backend's behalf.
+ * Search joined the rail when its endpoint shipped, on the same rule.
  *
  * Settings is hidden from MEMBERs because `PATCH /orgs/:orgId` is OWNER/ADMIN
  * only, so the screen behind it would be a form that always fails. Hiding it is
@@ -49,6 +56,7 @@ export function OrgRail({ orgId }: { orgId: string }) {
       Icon: FileText,
       exact: false,
     },
+    { href: `${base}/search`, label: "Search", Icon: Search, exact: false },
     { href: `${base}/members`, label: "Members", Icon: Users, exact: false },
     ...(canManageMembers
       ? [

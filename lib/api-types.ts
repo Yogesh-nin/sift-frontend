@@ -395,9 +395,94 @@ export type DocumentSort = "created" | "updated";
 export interface ListDocumentsParams {
   limit?: number;
   cursor?: string;
-  /** Case-insensitive substring match on **title only**. Content search is M4. */
+  /**
+   * Case-insensitive substring match on **title only** — bodies are not searched
+   * here. Searching inside documents is `/orgs/:orgId/search`, which matches by
+   * meaning; this stays a literal title filter so a keyset-paginated list is
+   * navigable without one.
+   */
   q?: string;
   sort?: DocumentSort;
+}
+
+/* ---------------------------------------------------------------- *
+ * Search
+ * ---------------------------------------------------------------- */
+
+/**
+ * backend: src/search/dto/search-response.dto.ts — SearchHitDocumentDto
+ *
+ * The document a hit came from, projected to what a result needs to link back.
+ */
+export interface SearchHitDocument {
+  id: string;
+  title: string;
+  /**
+   * The document was edited after these chunks were embedded, so the snippet is
+   * **older text than the document now contains**.
+   *
+   * The backend returns stale hits rather than hiding them, deliberately: a
+   * document vanishing from search on every edit — indefinitely, if the indexing
+   * worker is down — is worse than showing slightly old text with a note. Derived
+   * from two recorded hashes, the same fact `DocumentChunks.stale` reports.
+   */
+  stale: boolean;
+}
+
+/**
+ * backend: src/search/dto/search-response.dto.ts — SearchHitDto
+ *
+ * One chunk, ranked against the query by meaning.
+ */
+export interface SearchHit {
+  /** The chunk id. Chunks are replaced wholesale on re-embed, so this is not stable across edits. */
+  id: string;
+  /**
+   * Cosine similarity, roughly `[-1, 1]`, higher is closer.
+   *
+   * **Not shown to anyone, and not filtered on.** Unrelated text scores around
+   * 0.54 with this model and a real match around 0.67, so there is no value that
+   * separates relevant from irrelevant — the backend measured a *correct* top hit
+   * at 0.5738 and a *wrong* runner-up in another query at 0.5772. Only the
+   * ordering within one response carries information, which is why the UI renders
+   * rank and never a number. Kept on the type because it is real, and because a
+   * future relevance-debugging view is the honest place for it.
+   */
+  score: number;
+  /** Zero-based position in its document — use it to put several hits from one document back in reading order. */
+  chunkIndex: number;
+  /**
+   * The text that was embedded, including the `Handbook › Payroll` breadcrumb
+   * prefix when the chunk sits under headings. See `lib/chunk-snippet.ts` — the
+   * breadcrumb is part of this string rather than a separate field.
+   *
+   * Written by another member of the organization and **not sanitized**. It is
+   * rendered as plain text, never as markdown or HTML.
+   */
+  content: string;
+  tokenCount: number;
+  document: SearchHitDocument;
+}
+
+/**
+ * backend: src/search/dto/search-response.dto.ts — SearchResultsDto
+ *
+ * Shares the list envelope, but **`nextCursor` is always `null`**: search returns
+ * a ranked top-K and does not paginate. Past the index's candidate list the
+ * ordering stops meaning anything, and the query vector is 768 floats that cannot
+ * ride in a cursor, so every extra page would re-embed the query for results
+ * nobody wants. Raise `limit` or ask a better question instead — do not build
+ * infinite scroll against this.
+ */
+export interface SearchResults {
+  data: SearchHit[];
+  nextCursor: string | null;
+}
+
+/** Arguments for one search. `q` is required — there is no "browse" mode. */
+export interface SearchParams {
+  q: string;
+  limit?: number;
 }
 
 /** backend: src/common/dto/error-response.dto.ts — every error shares this shape. */

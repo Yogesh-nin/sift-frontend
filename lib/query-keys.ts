@@ -38,5 +38,17 @@ export const queryKeys = {
   documentChunks: (orgId: string, documentId: string) =>
     ["orgs", orgId, "documents", "detail", documentId, "chunks"] as const,
 
+  /**
+   * One search, keyed by the exact query text and size.
+   *
+   * Not nested under `documents`, even though it reads their chunks: invalidating
+   * the document list must not throw away search results, and editing a document
+   * does not change what search returns until a background worker has re-embedded
+   * it. A cache entry per query text is also what makes going back to a previous
+   * search free rather than another paid embedding call.
+   */
+  searchResults: (orgId: string, q: string, limit: number) =>
+    ["orgs", orgId, "search", { q, limit }] as const,
+
   health: ["health"] as const,
 } as const;

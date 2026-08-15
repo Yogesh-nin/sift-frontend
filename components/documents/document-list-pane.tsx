@@ -203,7 +203,8 @@ function LoadingRows() {
  *
  * "This organization has no documents" is an invitation to write one. "Your
  * search matched nothing" is not — offering "New document" there would suggest
- * the search term becomes the title, and the useful move is clearing the filter.
+ * the search term becomes the title, and the useful move is clearing the filter
+ * or, now that it exists, searching inside the documents instead.
  */
 function EmptyState({
   orgId,
@@ -221,8 +222,14 @@ function EmptyState({
           No document title matches &ldquo;{search.trim()}&rdquo;
         </p>
         <p className="mt-1.5 text-caption leading-relaxed text-muted-foreground">
-          Only titles are searched for now — searching inside documents arrives
-          with semantic search.
+          Only titles are searched here.{" "}
+          <Link
+            href={`/orgs/${orgId}/search?q=${encodeURIComponent(search.trim())}`}
+            className="text-primary hover:underline"
+          >
+            Search inside documents
+          </Link>{" "}
+          to match on meaning instead.
         </p>
       </div>
     );

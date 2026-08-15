@@ -247,7 +247,7 @@ real logout, **and email verification**; signup dropped `orgName`; M2 onward not
 | Indexing state on a document | `embeddingStatus` on the document DTOs (M3) | ✅ | ✅ (polled) |
 | Inspect a document's chunks | `GET /orgs/:orgId/documents/:id/chunks` | ✅ | ✅ (disclosure) |
 | Re-index a document | `POST /orgs/:orgId/documents/:id/reembed` | ✅ | ✅ |
-| Search | search endpoint (M4) | ⬜ | ⬜ |
+| Search | `GET /orgs/:orgId/search` (M4) | ✅ | ✅ (`/orgs/[orgId]/search`) |
 | Chat (streaming) | chat/SSE endpoint (M5) | ⬜ | ⬜ |
 
 **CORS is no longer a blocker.** `app.enableCors()` was added to the backend's `main.ts`
@@ -499,7 +499,48 @@ _(Update as screens get built — this should always match the tracking table ab
     PENDING→PROCESSING→READY transition driven only by the poll, and a no-poll assertion on
     a settled document.
 - [x] Document screens
-- [ ] Search screen
+- [x] Search screen (2026-08-14) — `/orgs/[orgId]/search`, against M4's endpoint
+  - **Searching is submitted, not debounced**, which is the opposite of the title filter two
+    files away and the decision the rest of the screen follows from. A prefix is a useful
+    *substring* query — "onb" narrows towards "onboarding" — but it is not a useful *semantic*
+    one: "how do I get reim" embeds to whatever a truncated word means, which is nothing in
+    particular. Debouncing would spend paid model calls, against a 30/min ceiling, answering
+    questions nobody asked. A spec asserts that typing sends no request at all.
+  - **The query lives in the URL** (`?q=`), same reasoning as `orgId` being in the route: a
+    search is a place you can be, so it survives a refresh, can be pasted to a colleague, and
+    puts Back in charge of returning to the previous one. The input follows the URL by
+    adjusting state *during render* (React's documented "you might not need an effect"
+    pattern) — an effect here paints one stale frame and the lint rule rejects it.
+  - **A 503 is never rendered as "nothing matched."** This is the screen's sharpest failure
+    mode: search is the one read that depends on a third party being up, since the query must
+    be embedded remotely before Postgres can rank anything. Showing the empty state would tell
+    someone their org has nothing written about the thing they asked for — possibly the
+    opposite of the truth, and they act on it by not looking further. Four states, not two:
+    idle, searching, nothing matched, could not search.
+  - **The similarity score is fetched and never displayed.** Not as a number, not as a
+    percentage, not as a bar. The backend measured a *correct* top hit at 0.5738 and a *wrong*
+    runner-up in a different query at 0.5772 — the numbers interleave across queries, so any
+    rendering attaches a confidence the value does not carry. Ordering is the signal; a spec
+    asserts the number never reaches the DOM.
+  - **No pagination, and no "load more" to build.** `nextCursor` is always `null` by design —
+    past the vector index's candidate list the ranking stops meaning anything. `useSearch` is
+    a plain `useQuery` with `staleTime: Infinity` and no polling: the same question has the
+    same answer until the corpus changes, and asking again costs money, so a focus refetch
+    would bill switching applications.
+  - `lib/chunk-snippet.ts` splits the `Handbook › Payroll` breadcrumb out of the chunk text.
+    The backend has no `headingPath` field on purpose — stored content is exactly what was
+    embedded — so this is a heuristic keyed on the ` › ` separator, deliberately biased to
+    fail by leaving a single-level heading in the snippet rather than by moving real content
+    out of it.
+  - Rail gained a **Search** entry, on the existing rule that only shipped endpoints appear.
+    Still **no global search box in the top bar**: it would sit beside the org switcher
+    looking like it searched across organizations, which it cannot — every search names one
+    org. The document list's "no title matches" state now links here.
+  - Verified: `npm run lint`, `npm run build`, `npx tsc --noEmit` clean; **135 Playwright specs
+    pass** (up from 123) — new `test/e2e/search.spec.ts` plus `support/search.ts`.
+  - Caveat worth remembering: `npm run build` writes the same `.next/` the dev server owns, so
+    running it while `npm run dev` is up destabilises the server Playwright reuses. Build, or
+    run the suite — not both at once.
 - [ ] Chat screen
 - [ ] E2E test pass
 - [ ] Deployed to Vercel

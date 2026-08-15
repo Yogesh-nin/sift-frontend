@@ -17,10 +17,13 @@ import { OrgRail } from "@/components/orgs/org-rail";
  * scrolls instead.
  *
  * There is deliberately **no global search box** in the top bar, iconic as that
- * is in this form. Search across documents is an M4 endpoint that does not exist
- * yet, and PRODUCT.md is explicit that an unbacked capability isn't shown. The
- * title filter that *does* exist lives in the document list pane, scoped to what
- * it can actually search.
+ * is in this form, and it stayed absent when search shipped. A box up here sits
+ * beside the organization switcher, which makes it look like it searches across
+ * organizations — and it cannot: every search names one org, because the backend
+ * scopes the vector query to it. Search is a rail destination with a screen of
+ * its own instead, which is also the honest shape for the results, since they are
+ * passages that need room rather than a dropdown of titles. The title filter in
+ * the document list pane stays where it is, scoped to what it can actually search.
  *
  * `orgId` is optional because two kinds of screen live in here — account-level
  * ones like `/orgs` itself, which belong to no organization, and org-scoped ones,

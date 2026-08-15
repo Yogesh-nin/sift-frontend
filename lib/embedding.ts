@@ -44,9 +44,12 @@ export interface EmbeddingCopy {
  * would be a lie that sends people to re-type a document that is sitting right
  * there.
  *
- * **Nothing here links to search.** Indexing is a fact about the document that is
- * true today; the screen that *uses* the index is M4 and does not exist yet.
- * Saying "find it in search" would be a promise to a page that 404s.
+ * **Search now exists, and this copy still doesn't send anyone to it.** The
+ * temptation once M4 shipped was to make `READY` read "find it in search" — but
+ * these words appear on a list row and a panel *about one document*, where the
+ * useful fact is whether this document is indexed, not where to go next. The
+ * state that would most want a link, `FAILED`, is precisely the one where search
+ * cannot find the document, so a link there would be worse than none.
  */
 export const EMBEDDING_COPY: Record<EmbeddingStatus, EmbeddingCopy> = {
   PENDING: {
