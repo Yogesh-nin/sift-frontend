@@ -173,11 +173,19 @@ function ensureFreshTokens(
   return inFlightRefresh;
 }
 
-async function request<T>(
+/**
+ * One request, with the token kept fresh — but *not* unwrapped.
+ *
+ * Split out from `request` so the streaming endpoint can share every line of the
+ * refresh logic above without going through `unwrap`, which reads the whole body
+ * as text. A chat answer arrives over seconds; consuming it here would defeat the
+ * streaming and hand the caller a finished string.
+ */
+async function requestRaw(
   method: string,
   path: string,
   { body, auth = true, skipRefresh = false, headers, ...init }: RequestOptions = {},
-): Promise<T> {
+): Promise<Response> {
   let accessToken: string | null = null;
 
   if (auth) {
@@ -209,17 +217,24 @@ async function request<T>(
     const refreshed = await ensureFreshTokens(accessToken);
 
     if (refreshed) {
-      const retried = await send(method, path, {
+      return send(method, path, {
         body,
         headers,
         init,
         accessToken: refreshed.accessToken,
       });
-      return unwrap<T>(retried);
     }
   }
 
-  return unwrap<T>(response);
+  return response;
+}
+
+async function request<T>(
+  method: string,
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  return unwrap<T>(await requestRaw(method, path, options));
 }
 
 /** One attempt. Split out so the retry path can't drift from the first try. */
@@ -255,6 +270,12 @@ async function send(
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (cause) {
+    // An aborted request is not a failed one — it is this app hanging up on
+    // purpose, which the streaming chat call does whenever someone leaves the
+    // screen mid-answer. Dressing it up as "could not reach the server" would
+    // put a network error on screen every time a user navigated away.
+    if (isAbortError(cause)) throw cause;
+
     // fetch only rejects on transport failure. A blocked CORS preflight lands
     // here too, and looks identical to being offline from JS.
     throw new ApiError(
@@ -263,6 +284,15 @@ async function send(
       cause,
     );
   }
+}
+
+/** True for the rejection `AbortController.abort()` produces, however the runtime spells it. */
+export function isAbortError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { name?: unknown }).name === "AbortError"
+  );
 }
 
 async function unwrap<T>(response: Response): Promise<T> {
@@ -301,6 +331,53 @@ export const api = {
   delete: <T>(path: string, options?: RequestOptions) =>
     request<T>("DELETE", path, options),
 };
+
+/**
+ * A request whose body is read as a stream rather than parsed.
+ *
+ * The one caller is `POST .../chat/sessions/:id/messages`, which answers with
+ * `text/event-stream`. It goes through this file rather than calling `fetch`
+ * itself for the reason stated at the top: **keeping the access token fresh is
+ * this layer's job**. A chat turn is the most expensive request the API serves,
+ * and firing it with a token that expired two minutes ago would spend the
+ * round trip on a 401.
+ *
+ * Failures *before* the first byte still arrive as ordinary JSON with a real
+ * status code, so they are unwrapped into an `ApiError` here exactly like any
+ * other call — the backend is explicit that everything cheap enough to check
+ * (session ownership, the turn cap, the rate limit) is checked before its
+ * headers are flushed. Failures *after* that point cannot use a status code and
+ * arrive as an `error` event inside the stream instead; parsing those is the
+ * caller's job, in `lib/api/chat.ts`.
+ *
+ * Pass `signal` to hang up. The backend treats the closed socket as an abandoned
+ * turn: it stops generating and persists nothing.
+ */
+export async function apiStream(
+  method: string,
+  path: string,
+  options: RequestOptions = {},
+): Promise<Response> {
+  const response = await requestRaw(method, path, {
+    ...options,
+    headers: { Accept: "text/event-stream", ...options.headers },
+  });
+
+  if (!response.ok) {
+    // Reuses `unwrap`'s error path rather than reimplementing it, so a pre-stream
+    // failure produces the same `ApiError` shape as every other endpoint.
+    await unwrap<unknown>(response);
+  }
+
+  if (!response.body) {
+    throw new ApiError(
+      0,
+      "The server accepted the question but sent no answer stream.",
+    );
+  }
+
+  return response;
+}
 
 /**
  * Absolute URL for a backend route — for links the browser must navigate to

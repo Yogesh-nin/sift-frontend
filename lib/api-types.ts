@@ -485,6 +485,131 @@ export interface SearchParams {
   limit?: number;
 }
 
+/* ---------------------------------------------------------------- *
+ * Chat
+ * ---------------------------------------------------------------- */
+
+/**
+ * backend: src/chat/dto/chat-response.dto.ts — CitationDto
+ *
+ * One passage the answer was grounded in, as it stood **when the answer was
+ * generated**. Stored alongside the message as a jsonb snapshot rather than a
+ * foreign key, because chunks are deleted and recreated on every re-embed — so
+ * `chunkId` may no longer resolve, and `documentTitle` may no longer be the
+ * document's title. That is the point of the snapshot: it records what was
+ * actually read, not what the corpus says today.
+ */
+export interface Citation {
+  /** The bracketed number the answer cites, as in `[2]`. 1-based. */
+  marker: number;
+  /** Historical — chunks are replaced wholesale on re-embed. */
+  chunkId: string;
+  documentId: string;
+  /** The title at generation time, not necessarily the current one. */
+  documentTitle: string;
+  chunkIndex: number;
+  /**
+   * Cosine similarity, and **not rendered**, for the same reason `SearchHit.score`
+   * isn't: the backend measured a correctly *refused* question scoring 0.6190 —
+   * higher than the 0.5732 top hit of a question it answered correctly and in
+   * full. There is no threshold, and any rendering of the number implies one.
+   */
+  score: number;
+  /** The source document had been edited but not re-embedded, so this text is older than the document. */
+  stale: boolean;
+}
+
+/** backend: MessageRole. Only two, and the backend never emits a system message to a client. */
+export type ChatRole = "USER" | "ASSISTANT";
+
+/** backend: src/chat/dto/chat-response.dto.ts — ChatMessageDto */
+export interface ChatMessage {
+  id: string;
+  role: ChatRole;
+  /**
+   * Markdown. On an assistant message it is **model output** containing `[n]`
+   * markers matching `citations`; on a user message it is what someone typed.
+   * Neither is sanitized, and both go through `<Markdown>` like a document body.
+   */
+  content: string;
+  /** Empty on user messages, and empty when retrieval found nothing — which is the case the answer should be a refusal. */
+  citations: Citation[];
+  createdAt: string;
+}
+
+/**
+ * backend: src/chat/dto/chat-response.dto.ts — ChatSessionDto
+ *
+ * **Sessions are private to their creator** — not to the organization. Another
+ * member's session id is a 404, deliberately, so there is no listing of "the
+ * org's conversations" to build a screen against.
+ */
+export interface ChatSession {
+  id: string;
+  /** Null until the first question, which the backend derives the title from. */
+  title: string | null;
+  turnCount: number;
+  /**
+   * The ceiling on `turnCount` (200). Exposed so the UI can stop someone *before*
+   * the next question is refused with a 409 rather than after they have typed it.
+   */
+  turnLimit: number;
+  createdAt: string;
+  /** Last *activity* — taking a turn moves it. The session list's ordering key. */
+  updatedAt: string;
+}
+
+/** backend: ChatSessionDetailDto — the session plus its whole transcript, oldest first. Not paginated: the turn cap bounds it. */
+export interface ChatSessionDetail extends ChatSession {
+  messages: ChatMessage[];
+}
+
+/** backend: ChatSessionListDto — same envelope as the document list, so one pagination code path serves both. */
+export interface ChatSessionList {
+  data: ChatSession[];
+  nextCursor: string | null;
+}
+
+/**
+ * backend: src/chat/dto/chat-response.dto.ts — ChatAnswerDto
+ *
+ * The payload of the stream's terminating `done` event, and the only place the
+ * persisted message ids appear. Everything in it is server-assigned, which is
+ * what makes writing it straight into the cache safe (see `use-chat-turn.ts`).
+ */
+export interface ChatAnswer {
+  sessionId: string;
+  userMessageId: string;
+  assistantMessageId: string;
+  /** The complete answer — identical to the concatenated deltas. */
+  content: string;
+  citations: Citation[];
+  /** Present only on the first turn, when the session was titled from the question. */
+  title?: string;
+  model: string;
+}
+
+/** backend: src/chat/dto/chat-request.dto.ts — CreateChatSessionDto. Leave `title` out: the first question names it. */
+export interface CreateChatSessionPayload {
+  title?: string;
+}
+
+/** backend: RenameChatSessionDto */
+export interface RenameChatSessionPayload {
+  title: string;
+}
+
+/** backend: AskDto. The question is embedded and matched by meaning, so it need share no words with the passage that answers it. */
+export interface AskPayload {
+  question: string;
+}
+
+/** Arguments for one page of the session list. */
+export interface ListChatSessionsParams {
+  limit?: number;
+  cursor?: string;
+}
+
 /** backend: src/common/dto/error-response.dto.ts — every error shares this shape. */
 export interface ErrorResponse {
   statusCode: number;

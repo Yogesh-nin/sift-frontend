@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   FileText,
   Home,
+  MessageSquare,
   Search,
   Settings,
   Users,
@@ -20,10 +21,15 @@ import { useOrgMembership } from "@/lib/hooks/use-org-membership";
  * pill *and* a brand bar on the leading edge. Both, not one: the bar alone is a
  * 3px colour cue, and colour is never allowed to be the sole carrier of state.
  *
- * Only sections that exist are listed. Chat is M5 in the backend roadmap and has
- * no endpoint yet, so there is no greyed-out rail item for it — a disabled tab is
- * a promise, and this navigation shouldn't make promises on the backend's behalf.
- * Search joined the rail when its endpoint shipped, on the same rule.
+ * Only sections that exist are listed — no greyed-out item ever stands in for
+ * something unbuilt, because a disabled tab is a promise and this navigation
+ * shouldn't make promises on the backend's behalf. Search joined the rail when
+ * its endpoint shipped, and Chat when M5 did.
+ *
+ * Chat sits directly after Search because they are the two ways of asking the
+ * same corpus a question: search returns the passages, chat returns an answer
+ * drawn from them. Ordering them together is the honest description of the
+ * choice, and it is the choice someone actually makes.
  *
  * Settings is hidden from MEMBERs because `PATCH /orgs/:orgId` is OWNER/ADMIN
  * only, so the screen behind it would be a form that always fails. Hiding it is
@@ -57,6 +63,12 @@ export function OrgRail({ orgId }: { orgId: string }) {
       exact: false,
     },
     { href: `${base}/search`, label: "Search", Icon: Search, exact: false },
+    {
+      href: `${base}/chat`,
+      label: "Chat",
+      Icon: MessageSquare,
+      exact: false,
+    },
     { href: `${base}/members`, label: "Members", Icon: Users, exact: false },
     ...(canManageMembers
       ? [

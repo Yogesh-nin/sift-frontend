@@ -50,5 +50,18 @@ export const queryKeys = {
   searchResults: (orgId: string, q: string, limit: number) =>
     ["orgs", orgId, "search", { q, limit }] as const,
 
+  /**
+   * Everything under this org's chat. Account-scoped in effect as well as
+   * org-scoped — sessions are private to their creator — but the org still leads
+   * the key, because the same user's sessions in two organizations are two
+   * different lists and switching orgs must not show the other one's.
+   */
+  chat: (orgId: string) => ["orgs", orgId, "chat"] as const,
+  /** The session list. Its own key so patching one transcript doesn't refetch it. */
+  chatSessionList: (orgId: string) => ["orgs", orgId, "chat", "list"] as const,
+  /** One session *with its transcript* — the messages are part of this entry, not a separate one. */
+  chatSession: (orgId: string, sessionId: string) =>
+    ["orgs", orgId, "chat", "detail", sessionId] as const,
+
   health: ["health"] as const,
 } as const;

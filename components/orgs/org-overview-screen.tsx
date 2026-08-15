@@ -11,9 +11,9 @@ import { useOrgMembership } from "@/lib/hooks/use-org-membership";
 /**
  * `/orgs/[orgId]` — where switching organizations lands.
  *
- * Deliberately thin. Search and chat are M4–M5 on the backend and have no
- * endpoints, so this shows what genuinely exists and names what doesn't rather
- * than laying out a grid of dead tiles.
+ * Deliberately thin: a table of contents for the organization, listing only what
+ * is actually built. It grew rows as the backend shipped Search (M4) and Chat
+ * (M5) rather than starting as a grid of dead tiles.
  *
  * The sections are ruled rows, not tiles. A grid of same-size cards carrying an
  * icon, a heading and a line of text is the dashboard default, and it makes three
@@ -58,6 +58,23 @@ export function OrgOverviewScreen({ orgId }: { orgId: string }) {
           }
         />
 
+        {/*
+          Search and Chat carry no count on purpose, and the layout below is
+          built for that: neither is a quantity of anything, and inventing one
+          ("0 searches") would put a figure in the spine that means nothing.
+        */}
+        <SectionRow
+          href={`/orgs/${orgId}/search`}
+          label="Search"
+          description="Find passages by meaning, not by exact wording."
+        />
+
+        <SectionRow
+          href={`/orgs/${orgId}/chat`}
+          label="Chat"
+          description="Ask a question and get an answer drawn from these documents, with its sources."
+        />
+
         <SectionRow
           href={`/orgs/${orgId}/members`}
           count={
@@ -78,13 +95,6 @@ export function OrgOverviewScreen({ orgId }: { orgId: string }) {
         ) : null}
       </ul>
 
-      <div className="mt-10 border-t border-border pt-6">
-        <p className="max-w-[68ch] text-sm leading-relaxed text-muted-foreground">
-          Search and the chat copilot aren&rsquo;t built yet — they arrive with
-          the next backend milestones and will appear here as sections of this
-          organization.
-        </p>
-      </div>
     </>
   );
 }

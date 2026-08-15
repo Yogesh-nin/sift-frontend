@@ -248,7 +248,8 @@ real logout, **and email verification**; signup dropped `orgName`; M2 onward not
 | Inspect a document's chunks | `GET /orgs/:orgId/documents/:id/chunks` | ✅ | ✅ (disclosure) |
 | Re-index a document | `POST /orgs/:orgId/documents/:id/reembed` | ✅ | ✅ |
 | Search | `GET /orgs/:orgId/search` (M4) | ✅ | ✅ (`/orgs/[orgId]/search`) |
-| Chat (streaming) | chat/SSE endpoint (M5) | ⬜ | ⬜ |
+| Chat session list / CRUD | `GET/POST/PATCH/DELETE /orgs/:orgId/chat/sessions...` | ✅ | ✅ |
+| Chat (streaming answer) | `POST .../chat/sessions/:id/messages` (SSE, M5) | ✅ | ✅ (`/orgs/[orgId]/chat`) |
 
 **CORS is no longer a blocker.** `app.enableCors()` was added to the backend's `main.ts`
 (2026-08-09), driven by a `CORS_ORIGINS` env var that defaults to `http://localhost:3001`.
@@ -291,6 +292,11 @@ If the frontend ever moves off :3001, set `CORS_ORIGINS` in the backend's `.env`
 - Don't poll a `FAILED` document, and don't add a poll without a give-up. Both are request
   loops waiting for something that has already decided not to happen — see `lib/embedding.ts`
 - Don't wire up `DELETE /orgs/:orgId` until there's data whose loss would be worth confirming
+- Don't call `/chat/sessions/:id/messages` with plain `fetch`, and don't move the turn
+  state into a chat page. The first loses token refresh on the app's costliest request;
+  the second aborts a running answer on the navigation that every first question makes
+- Don't treat a 200 from the ask endpoint as success, don't render a citation's `score`,
+  and don't let a chat 404 redirect anywhere — all three are explained above
 - Don't build screens for anything in the backend roadmap's "out of scope" list (billing,
   file upload, integrations, per-document permissions)
 
@@ -541,6 +547,67 @@ _(Update as screens get built — this should always match the tracking table ab
   - Caveat worth remembering: `npm run build` writes the same `.next/` the dev server owns, so
     running it while `npm run dev` is up destabilises the server Playwright reuses. Build, or
     run the suite — not both at once.
-- [ ] Chat screen
+- [x] Chat screen (2026-08-15) — `/orgs/[orgId]/chat` and `/chat/[sessionId]`, against M5
+  - **Everything on this screen follows from the transport.** The answer arrives as
+    server-sent events over a **POST**, so `EventSource` is unusable — it is GET-only,
+    carries no body and no headers, so it can send neither the question nor the bearer
+    token. `lib/sse.ts` parses the frames off `fetch`'s `ReadableStream` instead, and
+    `apiStream()` in `lib/api-client.ts` is how it gets there: **the refresh logic stays
+    in that one file**, which matters more here than anywhere, since a chat turn is the
+    most expensive request the API serves and spending it on a 401 is the worst round
+    trip in the product. What is genuinely lost is `EventSource`'s auto-reconnect —
+    correctly, since reconnecting would re-ask a question already paid for.
+  - **Two error channels, and which one fires depends only on whether the headers were
+    flushed.** Session ownership, the turn cap, the rate limit and validation are all
+    checked before the first byte and arrive as ordinary JSON with a real status. Once
+    tokens start, the status line is spent, so a failure can only come back as a
+    terminal `error` event *inside* a 200. `askQuestion` re-raises both as one
+    `ApiError` so `lib/chat-errors.ts` needs a single mapping. **A 200 is not success**
+    — a stream can carry a 503, and a client that ignored the event would render half
+    an answer that simply stops, indistinguishable from the model finishing.
+  - **The turn state lives in the chat *layout*, not in either page** (`ChatTurnProvider`
+    + `use-chat-turn.ts`), and that is load-bearing rather than tidy. A first question
+    has to create a session before it can be asked, so the ask starts on `/chat` and the
+    answer belongs to `/chat/[sessionId]`; state owned by a page would be unmounted by
+    that navigation, aborting the fetch and discarding an answer the backend was already
+    generating and charging for. The same property means switching conversations
+    mid-answer no longer throws it away.
+  - **A session is created by the first question, never by a button.** A "New chat"
+    button produces one empty session per abandoned intention, permanently, in a sidebar.
+  - **`done` is written straight into the transcript cache** — the same exception as the
+    re-embed patch, holding for the same reason: both message ids, the content and the
+    citations are server-assigned and already committed, so it records a fact rather
+    than predicting one. Guarded against the one race that would delete a visible
+    answer: a transcript read issued *before* the turn was committed is cancelled first,
+    and a missing cache entry invalidates rather than being constructed from one turn.
+  - **A failed turn changed nothing, and the copy says so.** The backend commits both
+    messages, the turn count and `updatedAt` in one transaction *after* the stream ends,
+    so there is no half-turn to clean up and "Ask again" is safe. Without that sentence
+    the natural reading of a broken-off answer is that the conversation is now damaged.
+  - **404 must not reach the global 403 → `/orgs` redirect, and cannot** — sessions are
+    private to their creator, so a colleague's session id is a *404* by design (a 403
+    would confirm it exists). Nothing here opts out of the redirects: chat's only 403 is
+    a genuine membership failure. A spec asserts the 404 stays on the conversation's URL.
+  - **The similarity score is fetched and never rendered**, exactly as in search — M5
+    produced the sharpest case yet, a correctly *refused* question scoring 0.6190 above
+    a correctly *answered* one's 0.5732. Citations are shown in full instead, and they
+    are not optional chrome: with no threshold anywhere in the pipeline, the reader is
+    the only party who can judge the answer, and only with the sources in front of them.
+  - Both message roles render through `<Markdown>` — the app's only text-to-DOM path,
+    safe by construction. Model output is no more trusted than a document body.
+  - `turnLimit` (200) comes off the DTO so the composer disappears *before* a question
+    is typed into a conversation that would answer 409. Ask is 10/min, the tightest
+    limit in the API; the composer is submit-only, and a spec proves typing sends nothing.
+  - Rail gained **Chat**, next to Search — the two ways of asking one corpus a question.
+    The org overview's "search and chat aren't built yet" note is deleted and both are
+    rows now; it had been stale since M4.
+  - Verified: `npx tsc --noEmit` and `npm run lint` clean; **146 Playwright specs pass**
+    (up from 135) — new `test/e2e/chat.spec.ts` and `support/chat.ts`. Note for adding
+    more: `getByRole("alert")` is *always* two elements, because Next renders an empty
+    route announcer with that role — filter it. And run the suite with `--workers=2`
+    against a dev server you did not start: the default worker count stampedes it and
+    every `page.goto` times out, which looks exactly like a broken app and is not one.
+  - **Not run: `npm run build`.** A dev server was live throughout, and building writes
+    the same `.next/` it owns — the caveat already recorded under the search screen.
 - [ ] E2E test pass
 - [ ] Deployed to Vercel
