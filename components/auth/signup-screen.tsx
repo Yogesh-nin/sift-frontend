@@ -10,7 +10,7 @@ import { useSignupForm } from "@/lib/hooks/use-signup-form";
  * Composition root for /signup, in either mode.
  *
  * `invitationToken` is read from the query string by the route (a Server
- * Component) and passed down, rather than pulled from `useSearchParams` here —
+ * Component) and passed down, rather than pulled from `useSearchParams` here -
  * that keeps this component free of a Suspense boundary and makes the input
  * visible in the tree instead of ambient.
  */
@@ -32,7 +32,7 @@ export function SignupScreen({
       </AuthHeading>
 
       {/* Google is offered only when founding an organization. The OAuth callback
-          is a redirect with no body, so it cannot carry an invitation token — an
+          is a redirect with no body, so it cannot carry an invitation token - an
           invited person using it founds an org of their own and leaves the
           invitation pending. The backend now has a recovery path for exactly this
           (`GET /orgs/invitations/mine` → accept by id), but *this frontend has no

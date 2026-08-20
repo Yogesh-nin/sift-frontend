@@ -29,8 +29,8 @@ import { useDocumentDraft, useWarnOnUnload } from "./use-document-draft";
 /**
  * Everything the create and edit screens do. No JSX.
  *
- * One hook for both because they differ in exactly two places — which mutation
- * fires, and whether there is a `version` to send — while sharing all of the
+ * One hook for both because they differ in exactly two places - which mutation
+ * fires, and whether there is a `version` to send - while sharing all of the
  * parts that are actually hard: dirty tracking, draft persistence, validation,
  * and conflict resolution. Splitting them would duplicate the difficult half to
  * avoid a branch in the easy half.
@@ -129,7 +129,7 @@ export function useDocumentEditor({
   }, [seedKey, baseline]);
 
   // Offer a recovered draft once per mount, and only if it differs from what the
-  // server has — restoring a draft identical to the current document would be a
+  // server has - restoring a draft identical to the current document would be a
   // prompt with no meaning behind it.
   const checkedForDraft = useRef(false);
   useEffect(() => {
@@ -150,7 +150,7 @@ export function useDocumentEditor({
        Reading an external store (sessionStorage) once on mount and reflecting it
        into state, which is the case effects are for. It cannot be derived during
        render: sessionStorage does not exist on the server, so reading it in the
-       render body either throws there or hydrates one tree and paints another —
+       render body either throws there or hydrates one tree and paints another -
        the same hazard `use-is-authenticated.ts` documents. Ref-guarded above so
        this runs exactly once, not on a cascade. */
     setRecoverableDraft({
@@ -239,7 +239,7 @@ export function useDocumentEditor({
         onSuccess: (saved) => finish(saved, "saved"),
         onError: (error) => {
           const info = conflictInfo(error);
-          // A 409 whose body we couldn't read still has to become a conflict —
+          // A 409 whose body we couldn't read still has to become a conflict -
           // falling through to the generic error banner would leave the user
           // with no way to resolve it except losing their work.
           if (info || isConflict(error)) {
@@ -288,7 +288,7 @@ export function useDocumentEditor({
           onSuccess: (saved) => finish(saved, "saved"),
           onError: (error) => {
             // Someone saved again in the seconds between. Same question, newer
-            // numbers — not an error, and not a loop the code should run itself.
+            // numbers - not an error, and not a loop the code should run itself.
             const info = conflictInfo(error);
             if (info || isConflict(error)) {
               setConflict(info ?? { currentVersion: fresh.version, updatedAt: null });
@@ -298,7 +298,7 @@ export function useDocumentEditor({
       );
     } catch {
       // The re-read failed (offline, or the document was deleted). Leave the
-      // conflict on screen — the user's text is still in the editor, which is
+      // conflict on screen - the user's text is still in the editor, which is
       // the only thing that must not be lost here.
     } finally {
       setResolving(false);

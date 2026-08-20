@@ -17,7 +17,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         // Fluent moves *down* its brand ramp on hover and further on press,
-        // rather than fading the fill with opacity — an opacity hover lets the
+        // rather than fading the fill with opacity - an opacity hover lets the
         // surface behind bleed through and shifts the button's hue.
         primary:
           "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed",
@@ -47,7 +47,7 @@ const buttonVariants = cva(
 export interface ButtonProps
   extends React.ComponentProps<"button">,
     VariantProps<typeof buttonVariants> {
-  /** Render as the single child element instead of a `<button>` — e.g. an anchor. */
+  /** Render as the single child element instead of a `<button>` - e.g. an anchor. */
   asChild?: boolean;
   /**
    * Swaps the leading content for a spinner and disables the button. The label
@@ -73,7 +73,7 @@ export function Button({
   };
 
   // Slot merges props onto exactly one child element, so it must receive exactly
-  // one — not a fragment, and not `[null, children]`. Hence the two branches
+  // one - not a fragment, and not `[null, children]`. Hence the two branches
   // rather than a single `Comp` with conditional content. `asChild` is for links,
   // which neither submit nor show a pending state, so the spinner and `disabled`
   // (meaningless on an anchor) only apply to the real button.
@@ -86,7 +86,7 @@ export function Button({
       {...sharedProps}
       disabled={disabled || loading}
       // Tells assistive tech the control is temporarily unavailable rather than
-      // permanently so — `disabled` alone doesn't convey "in progress".
+      // permanently so - `disabled` alone doesn't convey "in progress".
       aria-busy={loading || undefined}
     >
       {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}

@@ -22,7 +22,7 @@ import {
  * Everything the signup screen does, for both of its modes.
  *
  * The mode is derived from the presence of an invitation token rather than from a
- * user-facing choice — someone arriving on an invite link is joining a team, not
+ * user-facing choice - someone arriving on an invite link is joining a team, not
  * founding one. It changes no fields (signup collects identity only); it changes
  * the copy, and where the user lands afterwards.
  */
@@ -52,7 +52,7 @@ export function useSignupForm(
 
   const mutation = useMutation({
     mutationFn: signup,
-    // 403 here means "that invitation was issued to another address" — a message
+    // 403 here means "that invitation was issued to another address" - a message
     // to render, not a reason to redirect. See providers.tsx.
     meta: { skipAuthRedirect: true },
     onSuccess: (response) =>

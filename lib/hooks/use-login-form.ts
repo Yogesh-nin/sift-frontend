@@ -14,7 +14,7 @@ import { useEstablishSession } from "./use-establish-session";
  *
  * `LoginForm` renders this and holds no logic of its own. Keeping the split at
  * this seam means the submit path, the error mapping, and the focus behaviour are
- * all testable without mounting a tree — and the component stays readable as
+ * all testable without mounting a tree - and the component stays readable as
  * markup rather than as a program with markup in it.
  */
 export interface LoginFormModel {
@@ -22,7 +22,7 @@ export interface LoginFormModel {
   /** Pass straight to `<form onSubmit>`. */
   onSubmit: React.FormEventHandler<HTMLFormElement>;
   submitting: boolean;
-  /** Form-level failure — the ones no single field owns. Null when there is none. */
+  /** Form-level failure - the ones no single field owns. Null when there is none. */
   error: AuthErrorMessage | null;
   /** Attach to the error alert so it can be focused when it appears. */
   errorRef: React.RefObject<HTMLDivElement | null>;
@@ -30,7 +30,7 @@ export interface LoginFormModel {
 
 /**
  * `nextPath` is where to land after signing in, when something sent the user
- * here from a specific page — currently only an invitation link opened while
+ * here from a specific page - currently only an invitation link opened while
  * signed out. It has already been through `safeInternalPath`; passing an
  * unchecked query-string value here would be an open redirect.
  */
@@ -49,7 +49,7 @@ export function useLoginForm(nextPath?: string | null): LoginFormModel {
 
   const mutation = useMutation({
     mutationFn: login,
-    // A 401 here means "wrong password", not "session expired" — keep the global
+    // A 401 here means "wrong password", not "session expired" - keep the global
     // handler in providers.tsx out of it. See its `skipAuthRedirect` note.
     meta: { skipAuthRedirect: true },
     onSuccess: (response) => establishSession(response, nextPath ?? undefined),

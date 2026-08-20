@@ -19,7 +19,7 @@ import {
 } from "./support/documents";
 
 /**
- * M3 — the embedding pipeline, as the frontend experiences it.
+ * M3 - the embedding pipeline, as the frontend experiences it.
  *
  * Everything here follows from one fact about the backend: **indexing is
  * asynchronous with no push channel.** A document is saved, a worker embeds it a
@@ -28,7 +28,7 @@ import {
  *
  *   - a document that is mid-flight is *polled*, and the screen updates itself
  *     when the status lands. This is the one behaviour that cannot be proved by a
- *     fixture that always answers the same thing — hence `mockDocumentDetailSequence`.
+ *     fixture that always answers the same thing - hence `mockDocumentDetailSequence`.
  *   - a document that has settled (`READY`/`FAILED`) is **not** polled. `FAILED`
  *     is terminal in the backend, and polling it would be an infinite request
  *     loop waiting for a retry that the reconciler has explicitly declined to do.
@@ -163,7 +163,7 @@ test.describe("indexing state", () => {
 
     const afterLoad = detailRequests;
     // Comfortably longer than the fastest poll rung (2s). FAILED is terminal in
-    // the backend — the reconciler never retries it — so asking again would be a
+    // the backend - the reconciler never retries it - so asking again would be a
     // request loop waiting for something that has decided not to happen.
     await page.waitForTimeout(6_000);
     expect(detailRequests).toBe(afterLoad);
@@ -234,7 +234,7 @@ test.describe("what was indexed", () => {
     await expect(page.getByText("Handbook › Payroll")).toHaveCount(2);
     // The point of this panel is the *string that became a vector*, so `# Pay
     // dates` must appear as typed. Rendered as markdown it would be a heading and
-    // the syntax — the thing being inspected — would be gone.
+    // the syntax - the thing being inspected - would be gone.
     await expect(page.getByText("# Pay dates")).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Pay dates" }),
@@ -293,7 +293,7 @@ test.describe("re-indexing", () => {
     );
     await page.goto(documentUrl);
 
-    // The panel is still readable by any member — it only re-presents content
+    // The panel is still readable by any member - it only re-presents content
     // they can already fetch. It is the *action* that is author-or-admin.
     await expect(
       page.getByRole("heading", { name: "Indexing failed" }),

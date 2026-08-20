@@ -7,7 +7,7 @@ import { queryKeys } from "@/lib/query-keys";
 import type { Session } from "@/lib/api-types";
 
 /**
- * GET /auth/sessions — every device currently logged in.
+ * GET /auth/sessions - every device currently logged in.
  *
  * Ordered by the server, newest activity first, with `current: true` on the one
  * making the request. The client doesn't have to work out which row is itself:
@@ -25,7 +25,7 @@ export function useSessions() {
 }
 
 /**
- * DELETE /auth/sessions/:id — "log out that device".
+ * DELETE /auth/sessions/:id - "log out that device".
  *
  * Optimistic, because the list is the only feedback: a row that lingers for a
  * round trip reads as a failed click on a security screen, which is the worst

@@ -9,20 +9,20 @@ import { useCreateChatSession } from "@/lib/hooks/use-chat-sessions";
 import { chatErrorMessage } from "@/lib/chat-errors";
 
 /**
- * `/orgs/[orgId]/chat` — where a conversation starts.
+ * `/orgs/[orgId]/chat` - where a conversation starts.
  *
  * ## Why the first question creates the session, rather than a "New chat" button
  *
  * The backend needs a session before it will take a question, so something has to
  * create one. Doing it on a button press produces empty conversations every time
- * someone opens the screen and changes their mind — permanent clutter in the
+ * someone opens the screen and changes their mind - permanent clutter in the
  * sidebar, one row per abandoned intention. Doing it on the first *question*
  * means a conversation exists exactly when there is something in it.
  *
  * The cost is that this screen has to hand a running answer to a different route.
  * That is what the layout's `ChatTurnProvider` is for: the ask is started here,
  * the navigation happens underneath it, and the stream is never interrupted. Note
- * the order below — the turn is started *before* the push, so the transcript is
+ * the order below - the turn is started *before* the push, so the transcript is
  * already showing it by the time it mounts.
  *
  * ## What the copy has to say, and why
@@ -70,7 +70,7 @@ export function NewChatScreen({ orgId }: { orgId: string }) {
         <p className="mt-2 leading-relaxed text-muted-foreground">
           Questions are answered from what this organization has written, and
           every answer lists the passages it drew on. If the documents
-          don&rsquo;t cover something, it says so instead of guessing — this is
+          don&rsquo;t cover something, it says so instead of guessing - this is
           not a general-purpose assistant, and that is the point.
         </p>
 
@@ -101,7 +101,7 @@ export function NewChatScreen({ orgId }: { orgId: string }) {
           <ul className="mt-2 max-w-[60ch] list-disc space-y-1.5 pl-5 leading-relaxed text-muted-foreground">
             <li>
               It matches by meaning, so your wording need not match the
-              document&rsquo;s — a question about time off finds the leave
+              document&rsquo;s - a question about time off finds the leave
               policy.
             </li>
             <li>
@@ -110,7 +110,7 @@ export function NewChatScreen({ orgId }: { orgId: string }) {
             </li>
             <li>
               A document saved moments ago isn&rsquo;t available until it has
-              been indexed — its own page shows where it stands.
+              been indexed - its own page shows where it stands.
             </li>
             <li>
               Follow-up questions keep their context, so &ldquo;what about

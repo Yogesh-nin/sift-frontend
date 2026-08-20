@@ -1,0 +1,46 @@
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    Browser-tab icon. Next.js picks this up by file convention (app/icon.svg) and
+    emits the <link rel="icon"> itself - no metadata entry needed.
+
+    Three deliberate differences from the master (public/logos/glyph.svg):
+
+    1. Color is hardcoded. A favicon renders outside the document, so there is no
+       `currentColor` to inherit. The <style> below swaps the brand ramp under
+       `prefers-color-scheme` instead, so the mark holds on both a light and a
+       dark tab strip: #007088 (primary, light) / #44ABC6 (dark primary-pressed,
+       the lightest step - the darker steps go muddy on a dark chrome).
+    2. It is drawn on the 20 grid, not 24. Same geometry, but 1.75 stroke in a
+       20-unit box is ~20% heavier in relative terms - the small-size optical
+       adjustment BRAND.md asks for, and the weight the 20px export already used.
+    3. Scatter opacity is 0.6, not 0.45. At 16px the faint strokes disappear
+       entirely and the mark reads as a single line with a dot, which is a
+       different drawing. Do not lower it back to match the master.
+
+    Every element carries its color as a PRESENTATION ATTRIBUTE as well as in the
+    <style> block, and that duplication is load-bearing rather than sloppy. A
+    favicon is rendered by the browser's icon pipeline, not by the page, and that
+    pipeline does not apply internal stylesheets everywhere - Safari and several
+    icon-scraping contexts among them. With the color living only in a class, the
+    strokes resolve to `none` there and the tab shows an empty square. The
+    attributes are the floor; the <style> block only has to win the dark case,
+    which it does because CSS outranks presentation attributes in the cascade.
+  -->
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .ink { stroke: #44ABC6; }
+      .ink-fill { fill: #44ABC6; }
+    }
+  </style>
+  <g class="ink" stroke="#007088" opacity="0.6" stroke-width="1.75" stroke-linecap="round">
+    <path d="M2.5 4.16666H8.33333" />
+    <path d="M2.5 10H6.66667" />
+    <path d="M2.5 15.8333H8.33333" />
+  </g>
+  <g class="ink" stroke="#007088" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8.33331 4.16666C11.6666 4.16666 11.6666 9.99999 14.1666 9.99999" />
+    <path d="M6.66666 10H14.1667" />
+    <path d="M8.33331 15.8333C11.6666 15.8333 11.6666 10 14.1666 10" />
+  </g>
+  <circle class="ink-fill" fill="#007088" cx="15.8334" cy="10" r="2.1667" />
+</svg>

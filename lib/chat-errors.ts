@@ -6,14 +6,14 @@ import { ChatStreamInterrupted } from "@/lib/api/chat";
  * User-facing copy for the chat endpoints.
  *
  * Shares `AuthErrorMessage` and the generic answers with `auth-errors.ts`, like
- * the org, document and search files — one product, one way of saying "we can't
+ * the org, document and search files - one product, one way of saying "we can't
  * reach the server".
  *
  * Three judgements are specific to chat:
  *
  * **404 is not a wrong-organization error.** Sessions are private to the person
  * who started them, so the backend answers 404 for a session belonging to a
- * colleague in the same org — on purpose, since a 403 would confirm it exists.
+ * colleague in the same org - on purpose, since a 403 would confirm it exists.
  * The only honest sentence is that this conversation isn't there.
  *
  * **409 is not a fault.** It means this conversation has hit its 200-turn cap.
@@ -22,7 +22,7 @@ import { ChatStreamInterrupted } from "@/lib/api/chat";
  *
  * **A failed turn cost the user nothing, and saying so matters.** The backend
  * writes both messages in one transaction *after* the answer completes, so a
- * failure leaves the session exactly as it was — no half-turn, no orphaned
+ * failure leaves the session exactly as it was - no half-turn, no orphaned
  * question in the transcript. Asking again is genuinely safe, which is not
  * obvious from watching an answer break off mid-sentence.
  */
@@ -32,7 +32,7 @@ export function chatErrorMessage(error: unknown): AuthErrorMessage {
     return {
       title: "The answer stopped early",
       detail:
-        "The connection dropped before the assistant finished. Nothing was saved to this conversation — ask again.",
+        "The connection dropped before the assistant finished. Nothing was saved to this conversation - ask again.",
     };
   }
 
@@ -50,7 +50,7 @@ export function chatErrorMessage(error: unknown): AuthErrorMessage {
       return {
         title: "This conversation is full",
         detail:
-          "A conversation holds 200 turns. Start a new one — the assistant reads your documents fresh each time, so nothing is lost by moving.",
+          "A conversation holds 200 turns. Start a new one - the assistant reads your documents fresh each time, so nothing is lost by moving.",
       };
     case 429:
       // Tighter than anything else in the app: 10/minute. One turn is an
@@ -65,13 +65,13 @@ export function chatErrorMessage(error: unknown): AuthErrorMessage {
       return {
         title: "The assistant is unavailable",
         detail:
-          "The model that answers questions couldn't be reached, so nothing was asked. Your documents are fine — try again in a moment.",
+          "The model that answers questions couldn't be reached, so nothing was asked. Your documents are fine - try again in a moment.",
       };
     case 400:
       return {
         title: "That question couldn't be sent",
         detail:
-          "It was either empty or too long. Questions are capped at 4,000 characters — anything longer belongs in a document.",
+          "It was either empty or too long. Questions are capped at 4,000 characters - anything longer belongs in a document.",
       };
     case 500:
       return {

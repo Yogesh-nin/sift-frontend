@@ -11,16 +11,16 @@ import { useSearchScreen } from "@/lib/hooks/use-search-screen";
 import { SEARCH_QUERY_MAX_LENGTH } from "@/lib/search-config";
 
 /**
- * `/orgs/[orgId]/search` — searching this organization's documents by meaning.
+ * `/orgs/[orgId]/search` - searching this organization's documents by meaning.
  *
  * Available to every member: the backend gates it on membership alone, since a
  * search only surfaces documents the caller could already open one by one.
  *
- * The screen is a form, not a live filter — see `useSearchScreen` for why a
+ * The screen is a form, not a live filter - see `useSearchScreen` for why a
  * debounced semantic search is both more expensive and worse. Everything else
  * here is about being honest in the four states this screen has, which are
  * genuinely four and not two: nothing searched yet, searching, nothing matched,
- * and *could not search* — that last one being a failed call to the embedding
+ * and *could not search* - that last one being a failed call to the embedding
  * model, which must never be dressed up as "no results".
  */
 export function SearchScreen({ orgId }: { orgId: string }) {
@@ -29,7 +29,7 @@ export function SearchScreen({ orgId }: { orgId: string }) {
   return (
     <>
       <PageHeading title="Search">
-        Finds passages by meaning rather than by exact wording — a question about
+        Finds passages by meaning rather than by exact wording - a question about
         time off will find the leave policy even if it never uses those words.
       </PageHeading>
 
@@ -64,7 +64,7 @@ export function SearchScreen({ orgId }: { orgId: string }) {
       </form>
 
       {/*
-        The outcome, for anyone who can't see the list change — and covering the
+        The outcome, for anyone who can't see the list change - and covering the
         in-flight state too, because a search takes long enough to notice: the
         query is sent to a remote model before Postgres ranks anything.
 
@@ -90,7 +90,7 @@ export function SearchScreen({ orgId }: { orgId: string }) {
           <>
             {/*
               `role="alert"` because nothing moves focus here. `Alert` is not a
-              live region by default — its other callers render it after a submit
+              live region by default - its other callers render it after a submit
               and focus it, which announces it once. This one appears on its own
               after an automatic fetch, so it has to announce itself or a screen
               reader user waits for results that failed.
@@ -153,7 +153,7 @@ export function SearchScreen({ orgId }: { orgId: string }) {
   );
 }
 
-/** Before anything has been searched. Not an empty result — a starting point. */
+/** Before anything has been searched. Not an empty result - a starting point. */
 function Idle() {
   return (
     <div className="py-8">
@@ -175,7 +175,7 @@ function Idle() {
  * a document saved moments ago is not searchable until a background worker has
  * embedded it, and nothing on this screen would otherwise say so. The title
  * filter is offered as the fallback for the case semantic search is genuinely
- * bad at — looking for an exact string, like an error code or a surname.
+ * bad at - looking for an exact string, like an error code or a surname.
  */
 function NoMatches({ orgId, query }: { orgId: string; query: string }) {
   return (
@@ -186,7 +186,7 @@ function NoMatches({ orgId, query }: { orgId: string; query: string }) {
       <ul className="mt-2 max-w-[60ch] list-disc space-y-1 pl-5 leading-relaxed text-muted-foreground">
         <li>Try describing the idea differently, or in more words.</li>
         <li>
-          Documents saved in the last few moments may not be indexed yet — a
+          Documents saved in the last few moments may not be indexed yet - a
           document&rsquo;s own page shows where it stands.
         </li>
         <li>
@@ -197,7 +197,7 @@ function NoMatches({ orgId, query }: { orgId: string; query: string }) {
           >
             Filter documents by title
           </Link>{" "}
-          instead — this search matches meaning, not spelling.
+          instead - this search matches meaning, not spelling.
         </li>
       </ul>
     </div>

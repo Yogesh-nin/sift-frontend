@@ -15,9 +15,9 @@ import type { AssignableRole, Member } from "@/lib/api-types";
 export interface MemberRowProps {
   member: Member;
   isSelf: boolean;
-  /** Viewer is OWNER or ADMIN — may remove people. */
+  /** Viewer is OWNER or ADMIN - may remove people. */
   canManage: boolean;
-  /** Viewer is OWNER — may change roles, and may remove another owner. */
+  /** Viewer is OWNER - may change roles, and may remove another owner. */
   isOwner: boolean;
   busy: boolean;
   onChangeRole: (membershipId: string, role: AssignableRole) => void;
@@ -30,7 +30,7 @@ export interface MemberRowProps {
  * The action menu mirrors the backend's rules rather than offering everything
  * and letting the server refuse:
  *
- * - **Roles are OWNER-only to change**, and OWNER is never assignable — there is
+ * - **Roles are OWNER-only to change**, and OWNER is never assignable - there is
  *   no ownership-transfer endpoint, so an owner's role has no menu at all.
  * - **An ADMIN cannot remove an OWNER** (403), so that item is absent for them.
  * - Removing *yourself* is allowed and is how someone leaves an organization, so
@@ -93,7 +93,7 @@ export function MemberRow({
           <DropdownMenuTrigger
             className="flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-60"
             disabled={busy}
-            // Rows are otherwise identical to a screen reader — the name says
+            // Rows are otherwise identical to a screen reader - the name says
             // whose menu this is.
             aria-label={`Manage ${displayName}`}
           >

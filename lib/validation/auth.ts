@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * Client-side mirrors of the backend's auth DTOs.
  *
- * These exist to fail fast and say something useful — not to be the real check.
+ * These exist to fail fast and say something useful - not to be the real check.
  * The backend re-validates everything (`ValidationPipe` with `whitelist` and
  * `forbidNonWhitelisted`), so a constraint here is a courtesy, never a guarantee.
  *
@@ -55,7 +55,7 @@ export type LoginValues = z.infer<typeof loginSchema>;
 
 /**
  * Which of the two signup paths the user is on (docs/auth.md, "The three ways a
- * membership gets created" — this covers the first two).
+ * membership gets created" - this covers the first two).
  *
  * The two differ only in what the *server* does with the account: found an
  * organization, or join the inviting one. The fields collected are identical.
@@ -63,7 +63,7 @@ export type LoginValues = z.infer<typeof loginSchema>;
 export type SignupMode = "create-org" | "join-org";
 
 /**
- * Signup collects identity only — there is deliberately no organization name.
+ * Signup collects identity only - there is deliberately no organization name.
  *
  * The Google OAuth callback is a redirect with no request body, so it could never
  * carry one; accepting it here would mean two entry points that provision

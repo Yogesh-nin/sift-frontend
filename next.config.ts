@@ -4,7 +4,7 @@ import type { NextConfig } from "next";
 
 // Turbopack infers the workspace root from the nearest lockfile, which finds an
 // unrelated package-lock.json further up this machine's directory tree. Pin it
-// to this repo — the frontend is a standalone project, not part of a workspace.
+// to this repo - the frontend is a standalone project, not part of a workspace.
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 /**
@@ -12,14 +12,14 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
  *
  * **These are defence in depth, not the defence.** The thing that actually stops
  * a document body from executing is `components/documents/markdown.tsx` never
- * turning it into HTML — see that file. These headers exist so that a mistake
+ * turning it into HTML - see that file. These headers exist so that a mistake
  * *there* is contained rather than total, which is the right order to reason
  * about it in: a CSP that is load-bearing is a CSP one inline script away from
  * being decorative.
  *
  * What is deliberately **not** here: a `script-src` policy. Doing that properly
  * in the App Router means minting a per-request nonce in `proxy.ts` and threading
- * it through, which opts every route out of static rendering — a real cost, and a
+ * it through, which opts every route out of static rendering - a real cost, and a
  * change worth making on its own rather than folded into a feature. A
  * `script-src` with `'unsafe-inline'` (which Next needs without nonces) would be
  * the worst of both: the appearance of a policy and none of the protection.
@@ -38,7 +38,7 @@ const securityHeaders = [
       // A form injected into a document body can't post credentials off-origin.
       "form-action 'self'",
       // Documents can embed images from anywhere by design (markdown `![]()`),
-      // so this stays open — but it is written out so that fact is a decision.
+      // so this stays open - but it is written out so that fact is a decision.
       "img-src 'self' data: https:",
       "upgrade-insecure-requests",
     ].join("; "),

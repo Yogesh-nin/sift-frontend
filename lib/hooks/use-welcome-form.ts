@@ -18,7 +18,7 @@ import { useCurrentUser } from "./use-current-user";
  * derives "<name>'s Organization" so that the OAuth path (a redirect, which can
  * carry no body) and the form path provision organizations identically. That
  * placeholder is a reasonable default and a poor thing to show someone on their
- * first screen, so this asks — once, skippably.
+ * first screen, so this asks - once, skippably.
  *
  * Which org: the founder has exactly one, and they OWN it. Reading it from
  * `GET /auth/me` rather than passing an id through the signup response keeps this
@@ -86,7 +86,7 @@ export function useWelcomeForm(): WelcomeFormModel {
     (event: React.FormEvent<HTMLFormElement>) => {
       mutation.reset();
       return form.handleSubmit((values) => {
-        // Unchanged from the placeholder — skip the round trip, the answer is
+        // Unchanged from the placeholder - skip the round trip, the answer is
         // already what the server has.
         if (values.name === ownedOrg?.name) {
           goOn();

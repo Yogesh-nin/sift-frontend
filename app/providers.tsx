@@ -21,7 +21,7 @@ import { clearTokens } from "@/lib/auth";
  *
  * `skipForbiddenRedirect` disables only the 403 half, and is the one most routes
  * want. The document endpoints are the clearest case: a 403 there means "you can
- * read this but didn't write it", which is a fact about one document — sending
+ * read this but didn't write it", which is a fact about one document - sending
  * that user to the org picker would eject them from an organization they are
  * plainly a member of. Their 401s are still real expired sessions and must still
  * route to /login, which is exactly what the blunt flag would have suppressed.
@@ -64,7 +64,7 @@ function handleAuthError(
 
   if (error.isUnauthorized) {
     // By the time a 401 reaches here, `api-client` has already tried to refresh
-    // and failed — so the session really is over, not merely stale.
+    // and failed - so the session really is over, not merely stale.
     clearTokens();
     redirect("/login");
     return true;
@@ -107,7 +107,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           queries: {
             staleTime: 30_000,
             retry: (failureCount, error) => {
-              // Retrying a 4xx just repeats the same rejection — and retrying a
+              // Retrying a 4xx just repeats the same rejection - and retrying a
               // 401 races the redirect. Only retry genuine transport failures.
               if (error instanceof ApiError && !error.isNetworkError) return false;
               return failureCount < 2;

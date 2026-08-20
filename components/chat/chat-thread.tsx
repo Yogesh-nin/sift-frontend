@@ -20,7 +20,7 @@ import { useStickToBottom } from "@/lib/hooks/use-stick-to-bottom";
 import { CHAT_TITLE_MAX_LENGTH } from "@/lib/chat-config";
 
 /**
- * `/orgs/[orgId]/chat/[sessionId]` — one conversation.
+ * `/orgs/[orgId]/chat/[sessionId]` - one conversation.
  *
  * The frame is the standard one for this form and is worth stating because it is
  * a structural decision, not styling: **the transcript scrolls, the composer does
@@ -32,7 +32,7 @@ import { CHAT_TITLE_MAX_LENGTH } from "@/lib/chat-config";
  *
  * - an answer streaming, with no id and no citations yet
  * - a turn that failed, showing the question, whatever text arrived, and why it
- *   stopped. It is offered again because **nothing was saved** — the backend
+ *   stopped. It is offered again because **nothing was saved** - the backend
  *   commits a turn in one transaction after the stream ends, so a failure leaves
  *   the conversation exactly as it was
  * - nothing, when the transcript is simply what the server has
@@ -101,7 +101,7 @@ export function ChatThread({
               <ChatMessageView
                 orgId={orgId}
                 message={{
-                  // A local id for React's benefit only — this question is not on
+                  // A local id for React's benefit only - this question is not on
                   // the server yet, and will arrive with a real one when the turn
                   // lands.
                   id: "pending-question",
@@ -137,7 +137,7 @@ export function ChatThread({
                 >
                   Start a new one
                 </Link>{" "}
-                — every question searches your documents fresh, so nothing is
+                - every question searches your documents fresh, so nothing is
                 lost by moving.
               </p>
             </div>
@@ -207,7 +207,7 @@ function ThreadHeader({ model }: { model: ReturnType<typeof useChatThread> }) {
         open={model.confirmingDelete}
         onOpenChange={model.setConfirmingDelete}
         title="Delete this conversation?"
-        description="The questions and answers go with it. Your documents are untouched — this only removes the transcript, and it can't be undone."
+        description="The questions and answers go with it. Your documents are untouched - this only removes the transcript, and it can't be undone."
         confirmLabel="Delete"
         confirmVariant="destructive"
         onConfirm={model.confirmDelete}
@@ -283,7 +283,7 @@ function RenameForm({ model }: { model: ReturnType<typeof useChatThread> }) {
  * A turn that broke.
  *
  * Shows the partial answer when there is one, and says plainly that it was not
- * saved — which is both true and the least obvious thing about it. Without that
+ * saved - which is both true and the least obvious thing about it. Without that
  * sentence the natural reading of half an answer is that the conversation is now
  * in some half-finished state, and asking again would make it worse.
  */

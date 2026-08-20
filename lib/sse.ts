@@ -2,12 +2,12 @@
  * Reading server-sent events off a `fetch` response body.
  *
  * **Not `EventSource`, and it cannot be.** `EventSource` issues a GET, carries no
- * request body and accepts no headers — so it can neither send the question nor
+ * request body and accepts no headers - so it can neither send the question nor
  * present the bearer token. Asking a question is a write that appends two rows
  * and spends money, so the backend made it a POST, which leaves reading the
  * stream by hand as the only option. That is a normal trade rather than a
  * workaround, with one thing genuinely lost: `EventSource`'s automatic reconnect.
- * Reconnecting is the wrong behaviour here anyway — a resumed connection would
+ * Reconnecting is the wrong behaviour here anyway - a resumed connection would
  * re-ask a question that has already been paid for and half-answered.
  *
  * The parser is deliberately minimal. It handles the framing this one endpoint
@@ -50,7 +50,7 @@ export async function* readSseFrames(
 
       if (done) {
         // Anything left without its terminating blank line is a truncated frame
-        // — the connection dropped mid-write. Dropping it is correct: half a
+        // - the connection dropped mid-write. Dropping it is correct: half a
         // JSON payload is not a partial answer, it is not an answer.
         return;
       }
@@ -70,7 +70,7 @@ export async function* readSseFrames(
       }
     }
   } finally {
-    // Runs on an early `return` out of the consumer's `for await` too — which is
+    // Runs on an early `return` out of the consumer's `for await` too - which is
     // exactly what happens when the `done` event arrives and the caller stops
     // reading. Without it the socket is held open until the tab is closed.
     reader.cancel().catch(() => {});
@@ -90,7 +90,7 @@ function parseFrame(raw: string): SseFrame | null {
 
     const colon = line.indexOf(":");
     const field = colon === -1 ? line : line.slice(0, colon);
-    // "Optional single leading space after the colon", per the spec — stripping
+    // "Optional single leading space after the colon", per the spec - stripping
     // exactly one rather than trimming, since trailing whitespace can be content.
     const value =
       colon === -1

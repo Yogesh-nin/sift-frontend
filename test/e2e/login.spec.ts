@@ -71,7 +71,7 @@ test.describe("/login", () => {
     expect(tokens.refreshToken).toBe(FAKE_REFRESH_TOKEN);
     expect(tokens.expiresAt).toBeGreaterThan(Date.now());
 
-    // The landing screen shows organizations, not the address — the account it
+    // The landing screen shows organizations, not the address - the account it
     // signed in as lives in the account menu.
     await expectSignedInAs(page, "alice@example.com");
   });
@@ -146,7 +146,7 @@ test.describe("/login when already signed in", () => {
   });
 
   test("still redirects when only the access token has expired", async ({ page }) => {
-    // The refresh token is what makes a session, not the access token — keying
+    // The refresh token is what makes a session, not the access token - keying
     // "am I signed in?" on the short-lived half would bounce people to /login
     // every fifteen minutes.
     await page.goto("/login");

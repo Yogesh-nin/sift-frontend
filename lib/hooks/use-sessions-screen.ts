@@ -6,7 +6,7 @@ import { useRevokeSession, useSessions } from "./use-sessions";
 import { useSignOutEverywhere } from "./use-sign-out";
 
 /**
- * Everything the sessions screen does. No JSX — `SessionsScreen` renders this.
+ * Everything the sessions screen does. No JSX - `SessionsScreen` renders this.
  *
  * It exists as its own hook rather than three called side by side in the
  * component, because the three interact: the confirm dialog's open state is tied
@@ -18,7 +18,7 @@ export interface SessionsScreenModel {
   loading: boolean;
   loadError: string | null;
 
-  /** The session id currently being revoked, if any — for per-row busy state. */
+  /** The session id currently being revoked, if any - for per-row busy state. */
   revokingId: string | null;
   revoke: (sessionId: string) => void;
   revokeError: string | null;
@@ -52,7 +52,7 @@ export function useSessionsScreen(): SessionsScreenModel {
     revokingId: revokeMutation.isPending ? revokeMutation.variables : null,
     revoke: revokeMutation.mutate,
     revokeError: revokeMutation.error
-      ? "That device is still signed in — the request didn't go through."
+      ? "That device is still signed in - the request didn't go through."
       : null,
 
     confirmOpen,

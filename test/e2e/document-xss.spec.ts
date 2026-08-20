@@ -13,15 +13,15 @@ import {
  * Proof that a document body cannot execute.
  *
  * **Why this file exists separately.** The backend stores document content
- * verbatim and does not sanitize it — deliberately, and documented on its side.
+ * verbatim and does not sanitize it - deliberately, and documented on its side.
  * So the content rendered here is unsanitized markdown written by one member of
  * an organization and displayed to every other member. Because this app keeps a
  * 30-day refresh token in `localStorage`, a stored XSS in a document is not a
  * defacement: it is every colleague who opens that document handing over their
  * account.
  *
- * `components/documents/markdown.tsx` prevents this by construction —
- * react-markdown builds a React element tree and never an HTML string — and
+ * `components/documents/markdown.tsx` prevents this by construction -
+ * react-markdown builds a React element tree and never an HTML string - and
  * `eslint.config.mjs` bans the two things that would undo it (`rehype-raw` and
  * `dangerouslySetInnerHTML`). Those are both *internal* guarantees. This file is
  * the external one: it stores real payloads and asserts, from the outside, that
@@ -122,7 +122,7 @@ for (const payload of PAYLOADS) {
 
     expect(fired).toEqual([]);
 
-    // The elements must not exist *inside the rendered body* — proving the markup
+    // The elements must not exist *inside the rendered body* - proving the markup
     // was never parsed into DOM, not merely that it failed to run. Scoped to
     // `[data-markdown-body]` because a page-wide `script` selector counts
     // Next.js's own two dozen bundle tags and would prove nothing.
@@ -184,7 +184,7 @@ test("does not execute a payload in the editor's live preview", async ({
   await page.goto(newDocumentUrl);
 
   // The preview is the same component, but it renders text the user is typing
-  // *right now* — worth asserting separately, since a second render path is
+  // *right now* - worth asserting separately, since a second render path is
   // exactly where a sanitizer-based approach tends to grow a hole.
   await page.getByLabel("Content").fill(`<img src=x onerror="window.__xssFired('preview')">`);
   await page.getByRole("button", { name: "Preview" }).click();
@@ -199,7 +199,7 @@ test("does not execute a payload in the editor's live preview", async ({
 test("sets the security headers that contain a mistake here", async ({
   page,
 }) => {
-  // Defence in depth behind the renderer, not instead of it — but a header that
+  // Defence in depth behind the renderer, not instead of it - but a header that
   // silently stopped being sent is worth catching.
   const response = await page.goto("/login");
   const headers = response?.headers() ?? {};

@@ -7,7 +7,7 @@
  *   accessToken   short-lived (15 min) JWT, sent on every request, not revocable
  *   refreshToken  opaque 30-day credential, sent only to /auth/refresh and /auth/logout
  *
- * They are stored together, written together, and cleared together — a half-written
+ * They are stored together, written together, and cleared together - a half-written
  * pair is worse than none, because an access token with no refresh token strands the
  * session at the 15-minute mark with no way out but a silent logout.
  *
@@ -33,7 +33,7 @@ const TOKEN_CHANGED_EVENT = "sift:token-changed";
  * Treat the access token as expired this long before it really is.
  *
  * Covers the round trip of the request about to be sent plus any clock skew between
- * this machine and the server — without it, a token with 200 ms left passes the check
+ * this machine and the server - without it, a token with 200 ms left passes the check
  * and then 401s on arrival.
  */
 const EXPIRY_SKEW_MS = 60_000;
@@ -45,7 +45,7 @@ export interface TokenPair {
   expiresAt: number;
 }
 
-/** Server components and SSR have no localStorage — treat that as "no token". */
+/** Server components and SSR have no localStorage - treat that as "no token". */
 function isBrowser(): boolean {
   return typeof window !== "undefined";
 }
@@ -86,7 +86,7 @@ export function getTokens(): TokenPair | null {
 /**
  * Stores a freshly issued pair. `expiresIn` is seconds, as the backend sends it.
  *
- * Called on login, signup, the OAuth callback, and every refresh — rotation means
+ * Called on login, signup, the OAuth callback, and every refresh - rotation means
  * the refresh token changes each time, so this must never write only the access half.
  */
 export function setTokens(tokens: {
@@ -111,7 +111,7 @@ export function setTokens(tokens: {
 /**
  * Forgets the pair on this device.
  *
- * Local only — ending the session server-side is `POST /auth/logout`, which needs the
+ * Local only - ending the session server-side is `POST /auth/logout`, which needs the
  * refresh token, so callers must send that *before* calling this. `useSignOut` does
  * both in the right order.
  */

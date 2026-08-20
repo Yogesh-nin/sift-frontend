@@ -10,7 +10,7 @@ import type { LoginValues, SignupPayload } from "@/lib/validation/auth";
 /**
  * The auth endpoints, as plain functions.
  *
- * No React, no token storage, no navigation — those are the caller's job (see
+ * No React, no token storage, no navigation - those are the caller's job (see
  * `lib/hooks/`). Keeping this layer free of side effects is what lets the same
  * function be called from a mutation, a test, or a server action later.
  *
@@ -19,13 +19,13 @@ import type { LoginValues, SignupPayload } from "@/lib/validation/auth";
  * single-flight. Calling it from here would let two callers race rotation.
  */
 
-/** POST /auth/login — 401 on bad credentials, 429 past 5 attempts a minute. */
+/** POST /auth/login - 401 on bad credentials, 429 past 5 attempts a minute. */
 export function login(values: LoginValues): Promise<AuthResponse> {
   return api.post<AuthResponse>("/auth/login", values, { auth: false });
 }
 
 /**
- * POST /auth/signup — identity only.
+ * POST /auth/signup - identity only.
  *
  * There is no `orgName`: the backend creates an organization named after the user
  * and exposes `PATCH /orgs/:orgId` to rename it. Sending one is a 400, because
@@ -37,12 +37,12 @@ export function signup(payload: SignupPayload): Promise<AuthResponse> {
 }
 
 /**
- * POST /auth/logout — ends the session this refresh token belongs to.
+ * POST /auth/logout - ends the session this refresh token belongs to.
  *
  * Public, and always answers 204 whether or not the token existed: an endpoint that
  * answered differently would be a way to test whether a token is real. It has to
  * work after the access token has expired, which is exactly when someone closes a
- * tab and comes back later — hence no bearer token, and `skipRefresh` so a dead
+ * tab and comes back later - hence no bearer token, and `skipRefresh` so a dead
  * access token doesn't trigger a pointless rotation on the way out.
  */
 export function logout(refreshToken: string): Promise<void> {
@@ -54,7 +54,7 @@ export function logout(refreshToken: string): Promise<void> {
 }
 
 /**
- * POST /auth/logout-all — ends every session on the account, immediately.
+ * POST /auth/logout-all - ends every session on the account, immediately.
  *
  * Unlike ending one session, this reaches access tokens already in the wild: it
  * stamps a revocation instant and `JwtStrategy` refuses anything issued before it.
@@ -64,13 +64,13 @@ export function logoutAll(): Promise<LogoutAllResponse> {
   return api.post<LogoutAllResponse>("/auth/logout-all");
 }
 
-/** GET /auth/sessions — one entry per logged-in device, with `current` on this one. */
+/** GET /auth/sessions - one entry per logged-in device, with `current` on this one. */
 export function listSessions(): Promise<Session[]> {
   return api.get<Session[]>("/auth/sessions");
 }
 
 /**
- * DELETE /auth/sessions/:sessionId — "log out that device".
+ * DELETE /auth/sessions/:sessionId - "log out that device".
  *
  * `sessionId` is the token *family* id from `listSessions`, not a token. A session
  * belonging to another account answers 404, identically to one that never existed.
@@ -80,17 +80,17 @@ export function revokeSession(sessionId: string): Promise<void> {
 }
 
 /**
- * POST /auth/verify-email — confirm an address with the token from the link.
+ * POST /auth/verify-email - confirm an address with the token from the link.
  *
  * Public and unauthenticated on purpose: the link is clicked from a mail client
  * that may hold no session at all, possibly on a different device. The token in
- * the *body* is the whole credential — it goes in the body rather than staying in
+ * the *body* is the whole credential - it goes in the body rather than staying in
  * the query string for the same reason the refresh token does (query strings land
  * in access logs and `Referer` headers), so the page lifts it out of the URL and
  * posts it here.
  *
  * Single-use, valid 24 hours. Unknown, expired, and already-spent tokens all
- * answer 400 identically — the backend won't say which, and the remedy is the
+ * answer 400 identically - the backend won't say which, and the remedy is the
  * same in every case, so the UI must not pretend to distinguish them either.
  *
  * `email` is consulted *only* by the local-dev test-address shortcut, where the
@@ -111,11 +111,11 @@ export function verifyEmail(
 }
 
 /**
- * POST /auth/verify-email/resend — mail the caller a fresh link. 202, no body.
+ * POST /auth/verify-email/resend - mail the caller a fresh link. 202, no body.
  *
  * Authenticated, so it can only ever send to the caller's own address. Replaces
  * any outstanding link rather than adding a second, and is rate limited three per
- * minute *on top of* a 60-second server-side cooldown — hence the client-side
+ * minute *on top of* a 60-second server-side cooldown - hence the client-side
  * cooldown in `useResendVerification`, which exists to keep an ordinary
  * double-click from earning a 400.
  */

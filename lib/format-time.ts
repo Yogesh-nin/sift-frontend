@@ -2,7 +2,7 @@
  * Pinned to the document's language rather than left as `undefined`.
  *
  * `undefined` means "the user's OS locale", which produced German timestamps
- * ("vor 2 Minuten") inside an English page declared `lang="en"` — visually
+ * ("vor 2 Minuten") inside an English page declared `lang="en"` - visually
  * jarring, and a real accessibility fault: a screen reader pronounces the run
  * with the wrong voice because the markup claims it is English.
  *
@@ -28,7 +28,7 @@ const DIVISIONS: ReadonlyArray<[seconds: number, unit: Intl.RelativeTimeFormatUn
  *
  * `Intl` rather than a date library: it localises for free and this is the only
  * formatting the auth screens need. Call it from an effect or a client-only
- * render — a relative time computed on the server and again on the client is a
+ * render - a relative time computed on the server and again on the client is a
  * hydration mismatch waiting to happen.
  */
 export function relativeTime(iso: string, now: number = Date.now()): string {
@@ -46,7 +46,7 @@ export function relativeTime(iso: string, now: number = Date.now()): string {
   return RELATIVE.format(Math.round(elapsedSeconds / 31_557_600), "year");
 }
 
-/** Absolute timestamp for a `title` attribute — the precise answer behind the fuzzy one. */
+/** Absolute timestamp for a `title` attribute - the precise answer behind the fuzzy one. */
 export function absoluteTime(iso: string): string {
   return new Date(iso).toLocaleString(LOCALE, {
     dateStyle: "medium",
@@ -55,7 +55,7 @@ export function absoluteTime(iso: string): string {
 }
 
 /**
- * "13 Aug", or "13 Aug 2025" once it isn't this year — the ledger spine's date.
+ * "13 Aug", or "13 Aug 2025" once it isn't this year - the ledger spine's date.
  *
  * Deliberately absolute where `relativeTime` is fuzzy. A column of "2 days ago" /
  * "last week" / "3 minutes ago" is ragged and unalignable; a column of dates is

@@ -7,7 +7,7 @@ import { queryKeys } from "@/lib/query-keys";
 import type { OrgWithRole } from "@/lib/api-types";
 
 /**
- * GET /orgs — the orgs the caller belongs to, each with their role in it.
+ * GET /orgs - the orgs the caller belongs to, each with their role in it.
  *
  * Overlaps with `useCurrentUser().memberships`; this one returns the full org
  * records (timestamps included) and is the better fit for the org switcher.

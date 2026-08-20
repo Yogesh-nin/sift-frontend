@@ -2,24 +2,24 @@
  * Central query-key registry.
  *
  * Org-scoped keys take `orgId` as their second element so switching orgs is a
- * different cache entry, not a stale one — the same reason the backend takes
+ * different cache entry, not a stale one - the same reason the backend takes
  * `:orgId` per request rather than trusting an ambient context.
  */
 export const queryKeys = {
   currentUser: ["auth", "me"] as const,
   sessions: ["auth", "sessions"] as const,
   myOrgs: ["orgs"] as const,
-  /** Invitations addressed to *me* — account-scoped, so no orgId. */
+  /** Invitations addressed to *me* - account-scoped, so no orgId. */
   myInvitations: ["invitations", "mine"] as const,
   orgMembers: (orgId: string) => ["orgs", orgId, "members"] as const,
   orgInvitations: (orgId: string) => ["orgs", orgId, "invitations"] as const,
-  /** The org row itself, with its counts — `GET /orgs/:orgId`. */
+  /** The org row itself, with its counts - `GET /orgs/:orgId`. */
   orgDetail: (orgId: string) => ["orgs", orgId, "detail"] as const,
 
   /**
    * Everything under one org's documents. Invalidating this prefix catches every
    * filtered/sorted list *and* every individual document at once, which is what a
-   * delete needs — a title can appear in caches the mutation never saw.
+   * delete needs - a title can appear in caches the mutation never saw.
    */
   documents: (orgId: string) => ["orgs", orgId, "documents"] as const,
   /**
@@ -33,7 +33,7 @@ export const queryKeys = {
   /**
    * Deliberately nested *under* `document`, so the prefix relationship does the
    * work: invalidating a document refreshes its chunks with it, and deleting one
-   * removes them — neither caller has to know this key exists.
+   * removes them - neither caller has to know this key exists.
    */
   documentChunks: (orgId: string, documentId: string) =>
     ["orgs", orgId, "documents", "detail", documentId, "chunks"] as const,
@@ -52,14 +52,14 @@ export const queryKeys = {
 
   /**
    * Everything under this org's chat. Account-scoped in effect as well as
-   * org-scoped — sessions are private to their creator — but the org still leads
+   * org-scoped - sessions are private to their creator - but the org still leads
    * the key, because the same user's sessions in two organizations are two
    * different lists and switching orgs must not show the other one's.
    */
   chat: (orgId: string) => ["orgs", orgId, "chat"] as const,
   /** The session list. Its own key so patching one transcript doesn't refetch it. */
   chatSessionList: (orgId: string) => ["orgs", orgId, "chat", "list"] as const,
-  /** One session *with its transcript* — the messages are part of this entry, not a separate one. */
+  /** One session *with its transcript* - the messages are part of this entry, not a separate one. */
   chatSession: (orgId: string, sessionId: string) =>
     ["orgs", orgId, "chat", "detail", sessionId] as const,
 

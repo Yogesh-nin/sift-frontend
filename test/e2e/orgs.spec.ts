@@ -10,7 +10,7 @@ import {
 } from "./support/orgs";
 
 /**
- * `/orgs` and `/orgs/new` — choosing an organization, and creating one.
+ * `/orgs` and `/orgs/new` - choosing an organization, and creating one.
  *
  * The through-line: **an organization is a place in the URL, not a selection in
  * state.** Every assertion about switching below checks the address bar, because
@@ -39,7 +39,7 @@ test.describe("/orgs", () => {
     await page.goto("/orgs");
 
     await expect(page.getByRole("link", { name: new RegExp(ORG_NAME) })).toBeVisible();
-    // Role is per organization — owner here, member there, on one screen.
+    // Role is per organization - owner here, member there, on one screen.
     await expect(page.getByText("Owner", { exact: true })).toBeVisible();
     await expect(page.getByText("Member", { exact: true })).toBeVisible();
   });

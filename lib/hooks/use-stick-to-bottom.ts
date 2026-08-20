@@ -6,14 +6,14 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 const THRESHOLD = 80;
 
 /**
- * Keeps a scroll container pinned to its newest content — but only while the
+ * Keeps a scroll container pinned to its newest content - but only while the
  * reader is already there.
  *
  * The condition is the whole point. A transcript that scrolls to the bottom
  * unconditionally is unusable while an answer streams: someone who has scrolled
  * back to check an earlier turn is yanked forward every few hundred milliseconds
  * as tokens arrive. So "are they at the bottom?" is tracked from the container's
- * own scroll events — the user's position, sampled as they move — and the
+ * own scroll events - the user's position, sampled as they move - and the
  * automatic scroll only fires when that says yes.
  *
  * Deliberately *not* measured inside the same effect that scrolls: layout
@@ -23,7 +23,7 @@ const THRESHOLD = 80;
  * about the content.
  *
  * `useLayoutEffect` to do the scrolling, because it has to land in the same frame
- * as the paint that added the content — after paint, the jump is visible.
+ * as the paint that added the content - after paint, the jump is visible.
  *
  * @param signal Something that changes whenever content is appended, e.g.
  *   `` `${messages.length}:${streamedText.length}` ``. A single value rather than

@@ -56,7 +56,7 @@ test.describe("/settings/sessions", () => {
     await expect(page.getByText("Chrome on macOS")).toBeVisible();
     await expect(page.getByText("Safari on iPhone")).toBeVisible();
 
-    // "This device" is text, not a colour — it has to survive being read aloud.
+    // "This device" is text, not a colour - it has to survive being read aloud.
     await expect(page.getByText("This device")).toBeVisible();
   });
 
@@ -78,7 +78,7 @@ test.describe("/settings/sessions", () => {
     await seedSession(page);
 
     // One handler that changes its answer, rather than a second `page.route` for
-    // the same pattern — later registrations shadow earlier ones, so re-routing
+    // the same pattern - later registrations shadow earlier ones, so re-routing
     // would make the phone vanish before it was ever revoked.
     let revoked = false;
     await page.route("**/api/v1/auth/sessions", (route) =>
@@ -227,7 +227,7 @@ test.describe("signing out", () => {
     await signOutFromMenu(page);
 
     // Refusing to sign out would trap someone offline in a session they asked to
-    // leave — and the token they keep is one they already had.
+    // leave - and the token they keep is one they already had.
     await page.waitForURL("**/login");
     expect((await storedTokens(page)).refreshToken).toBeNull();
   });

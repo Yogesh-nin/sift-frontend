@@ -14,7 +14,7 @@
  * How many hits to ask for.
  *
  * The backend's own default is 10 and its ceiling 50. Twenty suits a full page
- * rather than a sidebar, and — this being the part that matters — **there is no
+ * rather than a sidebar, and - this being the part that matters - **there is no
  * second page to fall back on**. `nextCursor` is always `null` by design, so this
  * number is the entire result set. Raising it is the documented way to see more.
  */

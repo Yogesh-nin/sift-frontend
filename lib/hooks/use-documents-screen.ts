@@ -21,7 +21,7 @@ import {
  * The search term is held twice on purpose: `search` is what the input shows and
  * must update on every keystroke, `debouncedSearch` is what goes in the query key.
  * Binding the query to the raw value would start a fresh keyset walk per
- * character — each one a full round trip, none of them a filter over data already
+ * character - each one a full round trip, none of them a filter over data already
  * in hand.
  */
 export interface DocumentsScreenModel {
@@ -83,7 +83,7 @@ export function useDocumentsScreen(orgId: string): DocumentsScreenModel {
   // Destructured so the callback below can depend on these three values rather
   // than on `query`, whose identity changes on every render. Depending on the
   // object made `loadMore` a new function each time, which tore down and rebuilt
-  // the list's IntersectionObserver on every render — and re-observing a sentinel
+  // the list's IntersectionObserver on every render - and re-observing a sentinel
   // that is already on screen fires the callback again.
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
 

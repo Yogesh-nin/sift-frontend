@@ -1,12 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CURRENT_USER, mockOrgsLanding, seedSession } from "./support/auth";
 import {
+  INVITATION_ID,
   INVITATION_TOKEN,
   invitationFixture,
   MEMBERS,
   mockOrgDetail,
   ORG_ID,
   ORG_NAME,
+  orgInvitationFixture,
   OTHER_MEMBERSHIP_ID,
 } from "./support/orgs";
 
@@ -14,7 +16,7 @@ import {
  * `/orgs/[orgId]/members`.
  *
  * Role-dependent UI is tested from both sides, because hiding a control is only
- * half of the claim — the other half is that the backend still refuses, which
+ * half of the claim - the other half is that the backend still refuses, which
  * these specs assert by checking that a 403 renders as an explanation instead of
  * bouncing the user somewhere.
  */
@@ -84,18 +86,22 @@ test.describe("member list", () => {
     await openMembers(page);
 
     // There is no ownership-transfer endpoint and OWNER is not assignable, so
-    // the owner row offers removal at most — never a role change.
+    // the owner row offers removal at most - never a role change.
     await page.getByRole("button", { name: "Manage Alice" }).click();
     await expect(page.getByRole("menuitem", { name: /Make/ })).toHaveCount(0);
   });
 
-  test("confirms before removing someone", async ({ page }) => {
+  test("confirms before removing someone, and names the cascade", async ({
+    page,
+  }) => {
     await openMembers(page);
 
     let called = false;
     await page.route(`**/orgs/${ORG_ID}/members/${OTHER_MEMBERSHIP_ID}`, (route) => {
       called = true;
-      return route.fulfill({ status: 200, body: "" });
+      return route.fulfill({
+        json: { chatSessionsDeleted: 3, invitationsRevoked: 1 },
+      });
     });
 
     await page.getByRole("button", { name: "Manage Bob" }).click();
@@ -103,6 +109,10 @@ test.describe("member list", () => {
 
     const dialog = page.getByRole("alertdialog");
     await expect(dialog).toBeVisible();
+    // Removal is a cascade, not just a revoke: it destroys their conversations
+    // here. Someone reading only "loses access" would find that out afterwards.
+    await expect(dialog).toContainText(/conversations .* deleted for good/i);
+    await expect(dialog).toContainText(/documents they wrote stay/i);
     await dialog.getByRole("button", { name: "Cancel" }).click();
     expect(called).toBe(false);
   });
@@ -171,8 +181,8 @@ test.describe("inviting", () => {
 
     // The token in that response is the only copy that will ever exist. If the
     // inviter can't see and copy it, the invitation reaches nobody.
-    // Scoped to the form's own panel: the new invitation is also prepended to
-    // the pending list below, so the link is deliberately in two places.
+    // Scoped to the form's own panel: the pending list below re-fetches and
+    // shows it too, so the link is deliberately in two places.
     const link = page
       .getByRole("region", { name: "Invite someone" })
       .getByRole("textbox", { name: /Copy invite link for carol@example.com/ });
@@ -220,12 +230,119 @@ test.describe("inviting", () => {
   test("keeps pending invitations retrievable after the panel is gone", async ({
     page,
   }) => {
-    await openMembers(page, { invitations: [invitationFixture()] });
+    await openMembers(page, { invitations: [orgInvitationFixture()] });
 
     // The list carries tokens too, so losing the just-invited panel doesn't
     // strand an invitation nobody can send.
     await expect(
       page.getByRole("textbox", { name: /Copy invite link for carol@example.com/ }),
     ).toHaveValue(new RegExp(`/invite/${INVITATION_TOKEN}$`));
+  });
+
+  test("names who sent each pending invitation", async ({ page }) => {
+    await openMembers(page, { invitations: [orgInvitationFixture()] });
+
+    await expect(page.getByText(/Invited .* by Alice/)).toBeVisible();
+  });
+});
+
+test.describe("withdrawing an invitation", () => {
+  test("kills the link with one click and drops the row", async ({ page }) => {
+    await openMembers(page, { invitations: [orgInvitationFixture()] });
+
+    const request = page.waitForRequest(
+      (r) =>
+        r.url().includes(`/orgs/${ORG_ID}/invitations/${INVITATION_ID}`) &&
+        r.method() === "DELETE",
+    );
+    // The list has to answer differently either side of the DELETE: a flat `[]`
+    // registered up front is served to the *re-fetches* React Query does before
+    // the click too, so the row would vanish on its own and prove nothing.
+    let withdrawn = false;
+    await page.route(`**/api/v1/orgs/${ORG_ID}/invitations`, (route) =>
+      route.fulfill({ json: withdrawn ? [] : [orgInvitationFixture()] }),
+    );
+    await page.route(
+      `**/api/v1/orgs/${ORG_ID}/invitations/${INVITATION_ID}`,
+      (route) => {
+        withdrawn = true;
+        return route.fulfill({ status: 204, body: "" });
+      },
+    );
+
+    await page
+      .getByRole("button", {
+        name: "Withdraw invitation for carol@example.com",
+      })
+      .click();
+
+    await request;
+    // No confirmation dialog: re-inviting the address mints a fresh link, so
+    // this is recoverable and a confirm here would train people to click past
+    // the ones that aren't.
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await expect(
+      page.getByText("No invitations are waiting to be accepted."),
+    ).toBeVisible();
+  });
+
+  test("explains an invitation that was accepted in the meantime", async ({
+    page,
+  }) => {
+    await openMembers(page, { invitations: [orgInvitationFixture()] });
+
+    await page.route(
+      `**/api/v1/orgs/${ORG_ID}/invitations/${INVITATION_ID}`,
+      (route) =>
+        route.fulfill({
+          status: 404,
+          json: {
+            statusCode: 404,
+            message: "No pending invitation matches that id",
+            error: "Not Found",
+          },
+        }),
+    );
+
+    await page
+      .getByRole("button", {
+        name: "Withdraw invitation for carol@example.com",
+      })
+      .click();
+
+    // The backend answers 404 rather than a misleading 204 once an invitation
+    // is spent, so the copy has to say the access is still there.
+    await expect(
+      page.getByText("That invitation is no longer pending"),
+    ).toBeVisible();
+    await expect(page.getByText(/remove them from the member list/i)).toBeVisible();
+    // Rolled back: the row the optimistic update removed comes back.
+    await expect(
+      page.getByRole("button", {
+        name: "Withdraw invitation for carol@example.com",
+      }),
+    ).toBeVisible();
+  });
+
+  test("shows a lapsed invitation, but not a link that no longer works", async ({
+    page,
+  }) => {
+    await openMembers(page, {
+      invitations: [orgInvitationFixture({ expired: true })],
+    });
+
+    // Kept in the list on purpose - a lapsed invite is the row worth acting on,
+    // and hiding it would look identical to never having invited them.
+    await expect(page.getByText("Expired", { exact: true })).toBeVisible();
+    // But its token no longer redeems, so offering it to copy would hand
+    // someone a dead credential that only fails after they've clicked it.
+    await expect(
+      page.getByRole("textbox", { name: /Copy invite link for carol@example.com/ }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", {
+        name: "Withdraw invitation for carol@example.com",
+      }),
+    ).toBeVisible();
   });
 });

@@ -8,7 +8,7 @@ import { useSessionsScreen } from "@/lib/hooks/use-sessions-screen";
 import { SessionRow } from "./session-row";
 
 /**
- * "Where you're signed in" — the screen that makes the refresh-token model
+ * "Where you're signed in" - the screen that makes the refresh-token model
  * visible to a person.
  *
  * All behaviour is in `useSessionsScreen`; the one non-markup line here is the
@@ -60,7 +60,7 @@ export function SessionsScreen() {
             ))}
           </ul>
         ) : (
-          // Practically unreachable — the request that fetched this list came
+          // Practically unreachable - the request that fetched this list came
           // from a session, so there is always at least one. Rendered anyway,
           // because "unreachable" and "never rendered" are different claims.
           <p className="px-1 py-8 text-sm text-muted-foreground">
@@ -77,7 +77,7 @@ export function SessionsScreen() {
       <section className="mt-10 rounded-xl border border-destructive/30 bg-destructive-subtle p-5">
         <h2 className="font-medium text-foreground">Sign out everywhere</h2>
         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-          Ends every session, including this one, and takes effect immediately —
+          Ends every session, including this one, and takes effect immediately -
           use this if a device was lost or you think someone else has access.
         </p>
 

@@ -24,7 +24,7 @@ const roleBadge = cva(
  * about the user. The same person can be OWNER here and MEMBER next door, so this
  * never appears without an organization in view.
  *
- * Colour is never the only signal — the word is always there too.
+ * Colour is never the only signal - the word is always there too.
  */
 export function RoleBadge({
   role,

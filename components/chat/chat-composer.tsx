@@ -10,12 +10,12 @@ import { CHAT_QUESTION_MAX_LENGTH } from "@/lib/chat-config";
  * The question box.
  *
  * A textarea rather than an input, because a good question here is often two
- * sentences — and because the backend accepts 4,000 characters, which is not a
+ * sentences - and because the backend accepts 4,000 characters, which is not a
  * single-line control's worth of text.
  *
  * **Enter sends, Shift+Enter breaks the line.** The convention for this form, and
  * the reason the `isComposing` guard exists: while an input method editor has a
- * candidate window open — typing Japanese, Chinese or Korean — Enter *commits the
+ * candidate window open - typing Japanese, Chinese or Korean - Enter *commits the
  * candidate*, and treating it as submit sends a half-typed word. The backend
  * budgets CJK conversations honestly rather than under-counting them, so this is
  * not a hypothetical user.
@@ -34,7 +34,7 @@ export function ChatComposer({
   onSubmit: (question: string) => void;
   /** A turn is streaming. The box stays readable and typeable; only sending waits. */
   busy?: boolean;
-  /** Nothing can be sent at all — the conversation is full, or it isn't loaded. */
+  /** Nothing can be sent at all - the conversation is full, or it isn't loaded. */
   disabled?: boolean;
   placeholder?: string;
   label?: string;
@@ -69,7 +69,7 @@ export function ChatComposer({
         onChange={(event) => setQuestion(event.target.value)}
         onKeyDown={(event) => {
           if (event.key !== "Enter" || event.shiftKey) return;
-          // See the file comment — committing an IME candidate is not a submit.
+          // See the file comment - committing an IME candidate is not a submit.
           if (event.nativeEvent.isComposing) return;
           event.preventDefault();
           send();
@@ -82,7 +82,7 @@ export function ChatComposer({
         rows={2}
         autoFocus={autoFocus}
         // Room for the send button, which sits inside the field's bottom-right
-        // corner rather than beside it — the field is the full width of the
+        // corner rather than beside it - the field is the full width of the
         // reading column and a button outside it would push the text narrower.
         className="max-h-60 min-h-20 resize-none py-2.5 pr-12 leading-relaxed"
       />

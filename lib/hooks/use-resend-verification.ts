@@ -15,7 +15,7 @@ import { queryKeys } from "@/lib/query-keys";
  *
  * Not a guess: `EmailVerificationService` refuses a second send inside a minute
  * with a 400, so without this an ordinary impatient second click earns an error
- * message for behaving normally. The server's copy is still the one that counts —
+ * message for behaving normally. The server's copy is still the one that counts -
  * this one can't know about a link sent at signup or from another tab, which is
  * why the 400 is still mapped to real copy.
  */
@@ -24,7 +24,7 @@ const COOLDOWN_MS = 60_000;
 export interface ResendVerificationModel {
   resend: () => void;
   sending: boolean;
-  /** A link went out just now — worth confirming, since nothing else changes on screen. */
+  /** A link went out just now - worth confirming, since nothing else changes on screen. */
   sent: boolean;
   /** Whole seconds left before another send is allowed; 0 when ready. */
   cooldownSeconds: number;
@@ -40,7 +40,7 @@ export function useResendVerification(): ResendVerificationModel {
     mutationFn: resendVerificationEmail,
     onSuccess: () => setReadyAt(Date.now() + COOLDOWN_MS),
     onError: (error) => {
-      // 409 means the address was confirmed elsewhere — in another tab, or by
+      // 409 means the address was confirmed elsewhere - in another tab, or by
       // clicking the link on a phone. The banner asking for this is drawn from
       // `/auth/me`, so refetching is what makes it disappear.
       if (error instanceof ApiError && error.status === 409) {

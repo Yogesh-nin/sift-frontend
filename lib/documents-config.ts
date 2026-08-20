@@ -9,7 +9,7 @@
  * `SHOW_EMBEDDING_STATUS` used to live here, off, because nothing transitioned
  * `embeddingStatus` and every document sat at PENDING forever. M3 shipped the
  * worker, the states now move, and the flag is gone rather than pinned to `true`
- * — a switch with one reachable position is a comment pretending to be code.
+ * - a switch with one reachable position is a comment pretending to be code.
  * What replaced it is `lib/embedding.ts`: the copy, and the polling schedule that
  * discovers a transition given there is no push channel.
  */
@@ -28,7 +28,7 @@ export const SEARCH_DEBOUNCE_MS = 300;
 /**
  * Fraction of `documentLimit` past which the UI starts warning about the quota.
  *
- * Warning early matters because the failure is a 402 on save — i.e. after someone
+ * Warning early matters because the failure is a 402 on save - i.e. after someone
  * has already written the document.
  */
 export const QUOTA_WARNING_THRESHOLD = 0.9;

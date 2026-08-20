@@ -17,10 +17,10 @@ import {
  * narrower on these routes than they do anywhere else in the app:
  *
  *   403  you can read this document but didn't write it, and you're not an admin.
- *        It is *not* a membership problem — so it must never reach the global
+ *        It is *not* a membership problem - so it must never reach the global
  *        403 → /orgs redirect, or a member gets ejected from their own org for
  *        clicking Edit on a colleague's page.
- *   404  no document with that id *in this organization* — which is also the
+ *   404  no document with that id *in this organization* - which is also the
  *        answer for one belonging to another tenant. The copy has to cover both
  *        without implying the second, since that's the leak the backend closed.
  */
@@ -95,7 +95,7 @@ export function documentReadErrorMessage(error: unknown): AuthErrorMessage {
   switch (error.status) {
     case 404:
       // Deliberately covers "deleted" and "belongs to another organization"
-      // without distinguishing them — the backend answers both identically so
+      // without distinguishing them - the backend answers both identically so
       // that document ids can't be probed across tenants, and copy that guessed
       // would undo it.
       return {
@@ -119,7 +119,7 @@ export function documentCreateErrorMessage(error: unknown): AuthErrorMessage {
   if (limit !== null) {
     return {
       title: "This organization is full",
-      detail: `An organization can hold ${limit.toLocaleString("en")} documents. Delete some to make room — your draft is still here.`,
+      detail: `An organization can hold ${limit.toLocaleString("en")} documents. Delete some to make room - your draft is still here.`,
     };
   }
 
@@ -155,7 +155,7 @@ export function documentSaveErrorMessage(error: unknown): AuthErrorMessage {
       return {
         title: "This document is gone",
         detail:
-          "It was deleted while you were editing. Your text is still on screen — copy anything you need before leaving.",
+          "It was deleted while you were editing. Your text is still on screen - copy anything you need before leaving.",
       };
     case 400:
       return { title: "Check the document", detail: error.message };
@@ -190,7 +190,7 @@ export function documentChunksErrorMessage(error: unknown): AuthErrorMessage {
       return {
         title: "Couldn't load the indexing details",
         detail:
-          "The document itself is fine — only this panel failed to load. Try again.",
+          "The document itself is fine - only this panel failed to load. Try again.",
       };
   }
 }
@@ -200,9 +200,9 @@ export function documentChunksErrorMessage(error: unknown): AuthErrorMessage {
  *
  * **409 is not a failure**, and the copy has to say so. It means a worker is
  * embedding this document at this moment, which is the thing the person clicking
- * wanted; the only mistake was the timing. It also can't wedge — a worker that
+ * wanted; the only mistake was the timing. It also can't wedge - a worker that
  * dies mid-job has its document released back to `PENDING` by the backend's
- * reconciler — so "wait and try again" is real advice rather than a shrug.
+ * reconciler - so "wait and try again" is real advice rather than a shrug.
  */
 export function documentReembedErrorMessage(error: unknown): AuthErrorMessage {
   if (!(error instanceof ApiError)) return UNEXPECTED;
@@ -213,13 +213,13 @@ export function documentReembedErrorMessage(error: unknown): AuthErrorMessage {
       return {
         title: "Already indexing",
         detail:
-          "This document is being indexed right now. Wait for it to finish — there's nothing else to do.",
+          "This document is being indexed right now. Wait for it to finish - there's nothing else to do.",
       };
     case 403:
       return {
         title: "You can't re-index this document",
         detail:
-          "Only the person who wrote it, or an admin or owner, can — the same rule as editing it.",
+          "Only the person who wrote it, or an admin or owner, can - the same rule as editing it.",
       };
     case 404:
       return {

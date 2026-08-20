@@ -1,16 +1,22 @@
 import { cn } from "@/lib/utils";
 
-/** The product name, in one place. PRODUCT.md calls it provisional. */
 export const PRODUCT_NAME = "Sift";
 
 /**
- * An abstract mark: three inbound strokes converging on one filled node.
+ * The mark: Direction A, "Convergence" - scattered sources resolve into one
+ * line ending in a filled dot. Selected 2026-08-16; see BRAND.md for why, and
+ * `public/logos/glyph.svg` for the same drawing as a standalone master.
  *
- * It stands for many sources resolving into a single grounded answer — the actual
- * mechanism of the product. Deliberately *not* a sieve or anything else that puns
- * on the word "Sift", because PRODUCT.md records the name as provisional and warns
- * against an identity that stops working when it changes. Renaming the product is
- * a one-string edit above; the mark survives it.
+ * `currentColor` is a contract, not a convenience. One asset has to render
+ * white on the light-mode teal rail (#005165) and near-white on the dark-mode
+ * neutral rail (#1C1C1C); the moment a color is hardcoded here, that becomes
+ * two assets and a theme check. The colored exports in `public/logos/` are
+ * proofs for handoff - never import one into the app.
+ *
+ * The browser-tab icon is a separate file (`app/icon.svg`) and *does* hardcode
+ * its colors, because a favicon renders outside the document with no color to
+ * inherit. It also carries a small-size optical adjustment. Keep the two in
+ * sync by shape; they intentionally differ in weight and opacity.
  */
 export function BrandGlyph({ className }: { className?: string }) {
   return (
@@ -41,9 +47,6 @@ export function BrandGlyph({ className }: { className?: string }) {
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    // Colour is inherited, not set: the wordmark sits on the brand top bar in the
-    // app and on the page ground in the auth screens, and hardcoding either one
-    // makes it invisible in the other.
     <span className={cn("inline-flex items-center gap-2", className)}>
       <BrandGlyph className="size-5" />
       <span className="text-title-3">{PRODUCT_NAME}</span>

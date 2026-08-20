@@ -18,7 +18,7 @@ import {
  *
  * Refresh tokens **rotate**: each use kills the presented one. Getting this wrong
  * doesn't produce an error message, it produces a user who is mysteriously logged
- * out — the backend reads a replayed token as theft and revokes the session
+ * out - the backend reads a replayed token as theft and revokes the session
  * (docs/auth.md, "Rotation and reuse detection"). Hence the emphasis below on
  * *how many* refresh calls happen, not just whether one does.
  */
@@ -58,12 +58,12 @@ test("refreshes before sending a request when the access token has expired", asy
   await mockOrgsLanding(page);
   await page.goto("/orgs");
 
-  // Read from the account menu, which renders `/auth/me` — the only call in this
+  // Read from the account menu, which renders `/auth/me` - the only call in this
   // test gated on the rotated token.
   await expectSignedInAs(page, "alice@example.com");
   expect(refreshCalls).toBe(1);
 
-  // The rotated pair must be stored — keeping the old refresh token would replay
+  // The rotated pair must be stored - keeping the old refresh token would replay
   // a spent one on the next cycle and end the session.
   const tokens = await storedTokens(page);
   expect(tokens.accessToken).toBe(ROTATED_ACCESS);
@@ -72,7 +72,7 @@ test("refreshes before sending a request when the access token has expired", asy
 
 test("refreshes once and retries after an unexpected 401", async ({ page }) => {
   await page.goto("/login");
-  // Not expired as far as this browser knows — the server disagrees, which is
+  // Not expired as far as this browser knows - the server disagrees, which is
   // what clock skew or a restart looks like.
   await seedSession(page);
 
@@ -110,7 +110,7 @@ test("sends the user to /login when the refresh token is dead", async ({ page })
   await page.goto("/login");
   await seedSession(page, { accessTokenAgeSeconds: ACCESS_TOKEN_TTL_SECONDS + 60 });
 
-  // What a revoked, expired, or already-spent refresh token answers — the
+  // What a revoked, expired, or already-spent refresh token answers - the
   // backend deliberately does not distinguish them.
   await page.route("**/api/v1/auth/refresh", (route) =>
     route.fulfill({
@@ -162,7 +162,7 @@ test("makes one refresh call even when several requests need it at once", async 
   await page.route("**/api/v1/auth/refresh", async (route) => {
     refreshCalls += 1;
     // Slow enough that a second caller would overlap without the single-flight
-    // guard — and a second call would be a replay of a spent token.
+    // guard - and a second call would be a replay of a spent token.
     await new Promise((resolve) => setTimeout(resolve, 300));
     await route.fulfill({
       json: authResponse({

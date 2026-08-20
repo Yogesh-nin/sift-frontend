@@ -3,11 +3,11 @@ import { CURRENT_USER, mockOrgsLanding, seedSession } from "./support/auth";
 import { INVITATION_TOKEN, OTHER_ORG } from "./support/orgs";
 
 /**
- * `/invite/[token]` — the single URL an invitation is ever handed out as.
+ * `/invite/[token]` - the single URL an invitation is ever handed out as.
  *
  * One link has to serve two arrivals the sender can't tell apart: someone who
  * already has an account, and someone who doesn't. These specs pin both halves,
- * plus the case that actually happens in practice — signed in as the wrong
+ * plus the case that actually happens in practice - signed in as the wrong
  * address.
  */
 

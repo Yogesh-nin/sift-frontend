@@ -14,7 +14,7 @@ import { POST_AUTH_DESTINATION } from "./use-establish-session";
  * spare the rare visitor who is already signed in.
  *
  * This is a convenience, not a guard. It says nothing about whether the token is
- * still valid — only the backend can answer that, and it does, on the next
+ * still valid - only the backend can answer that, and it does, on the next
  * request.
  */
 export function useRedirectIfAuthenticated(): void {

@@ -12,7 +12,7 @@ import remarkGfm from "remark-gfm";
  * ---
  * ## Why this file is the security boundary of the whole feature
  *
- * The backend stores document content verbatim and does not sanitize it — that
+ * The backend stores document content verbatim and does not sanitize it - that
  * is deliberate and documented on its side ("escaping is the renderer's job;
  * stripping tags on write would corrupt documents that legitimately discuss
  * HTML"). So the text arriving here is **unsanitized markdown typed by another
@@ -21,7 +21,7 @@ import remarkGfm from "remark-gfm";
  * What that is worth to an attacker is set by this app's storage decision: the
  * refresh token lives in `localStorage`, is valid for 30 days, and is readable by
  * any script running on this origin. A stored XSS in a document body is therefore
- * not a defacement — it is *every colleague who opens that document handing over
+ * not a defacement - it is *every colleague who opens that document handing over
  * their account*, including colleagues who belong to other organizations. This
  * milestone is the first time one user's input renders in another user's browser,
  * and it is the moment that trade-off starts costing something.
@@ -30,7 +30,7 @@ import remarkGfm from "remark-gfm";
  *
  * `react-markdown` builds a **React element tree**. It never produces an HTML
  * string and nothing here calls `dangerouslySetInnerHTML`, so raw HTML in the
- * source has no path to becoming an element — it is emitted as text. That is the
+ * source has no path to becoming an element - it is emitted as text. That is the
  * reason this approach was chosen over `marked`/`markdown-it` + DOMPurify: the
  * sanitizer approach is one forgotten call away from a hole, and the hole is
  * invisible in review because the dangerous line looks like the safe one.
@@ -59,7 +59,7 @@ import remarkGfm from "remark-gfm";
  * URL policy for links and images.
  *
  * `defaultUrlTransform` returns `''` for any URL whose protocol is outside
- * `/^(https?|ircs?|mailto|xmpp)$/i`, and leaves relative URLs alone — so
+ * `/^(https?|ircs?|mailto|xmpp)$/i`, and leaves relative URLs alone - so
  * `javascript:` and `data:` are both dropped. Verified against the installed
  * source (react-markdown 10.1.0), not assumed. This delegates to it rather than
  * reimplementing a URL parser badly.
@@ -79,7 +79,7 @@ export interface MarkdownProps {
 /**
  * Renders a document body.
  *
- * The element overrides below are styling and link-safety only — they never
+ * The element overrides below are styling and link-safety only - they never
  * introduce a component that takes HTML. `target="_blank"` gets
  * `rel="noopener noreferrer"`: without `noopener` the opened page can reach back
  * through `window.opener` and navigate this tab somewhere that looks like Sift
@@ -101,18 +101,18 @@ export function Markdown({ children }: MarkdownProps) {
     >
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        // No rehype plugins. In particular, no `rehype-raw` — see above.
+        // No rehype plugins. In particular, no `rehype-raw` - see above.
         urlTransform={urlTransform}
         components={{
           // Headings take the display voice, which is what keeps a document body
           // reading as the same publication as the page around it. The spacing is
-          // asymmetric on purpose — more air above a heading than below it, so it
+          // asymmetric on purpose - more air above a heading than below it, so it
           // binds to the text it introduces instead of floating between two.
           h1: ({ children: c }) => (
             <h2 className="text-display mt-10 mb-3 text-xl first:mt-0">{c}</h2>
           ),
           // The document's own title is the page's h1, so a markdown `#` starts at
-          // h2 — otherwise every document ships two h1s and the outline is wrong
+          // h2 - otherwise every document ships two h1s and the outline is wrong
           // for anyone navigating by headings.
           h2: ({ children: c }) => (
             <h3 className="text-display mt-9 mb-2.5 text-lg first:mt-0">{c}</h3>
@@ -141,7 +141,7 @@ export function Markdown({ children }: MarkdownProps) {
             <ol className="my-3 list-decimal space-y-1 pl-6">{c}</ol>
           ),
           blockquote: ({ children: c }) => (
-            // A hairline, like every other rule in the product — not a thick
+            // A hairline, like every other rule in the product - not a thick
             // accent bar. The indent does the work; the line just marks it.
             <blockquote className="my-5 border-l border-control pl-5 text-muted-foreground">
               {c}

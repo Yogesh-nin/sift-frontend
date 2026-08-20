@@ -4,7 +4,7 @@ import { useCurrentUser } from "./use-current-user";
 import type { MembershipSummary, Role } from "@/lib/api-types";
 
 /**
- * The caller's membership in one specific org — role included.
+ * The caller's membership in one specific org - role included.
  *
  * `orgId` is a required argument on purpose. There is no module-level "current
  * org" to fall back on, because a role is only ever a fact about a (user, org)
@@ -26,7 +26,7 @@ export function useOrgMembership(orgId: string) {
     ...query,
     membership,
     role,
-    /** Undefined while loading — don't treat that as "not a member". */
+    /** Undefined while loading - don't treat that as "not a member". */
     isMember: query.data ? membership !== undefined : undefined,
     /** Who may invite and manage members, per docs/auth.md. */
     canManageMembers: role === "OWNER" || role === "ADMIN",

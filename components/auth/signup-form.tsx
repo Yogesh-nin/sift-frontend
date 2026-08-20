@@ -27,7 +27,7 @@ function InvitationNotice() {
           You&rsquo;re joining an existing organization
         </p>
         <p className="mt-0.5 text-muted-foreground">
-          Sign up with the email address the invitation was sent to — it only
+          Sign up with the email address the invitation was sent to - it only
           works for that address.
         </p>
       </div>

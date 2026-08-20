@@ -5,12 +5,12 @@
  *
  * 1. Every org-scoped call names its org in the path (`/orgs/:orgId/...`). The
  *    token carries no org context, so there is no implicit "current org" here
- *    and never should be — the backend re-verifies membership per request.
+ *    and never should be - the backend re-verifies membership per request.
  * 2. Every failure becomes an `ApiError` carrying the HTTP status, so callers
  *    (and the global React Query error handler) can act on 401/403 without
  *    parsing messages.
  * 3. Keeping the access token fresh is this layer's job, not any screen's. See
- *    "Refreshing" below — it is the subtlest thing in this file.
+ *    "Refreshing" below - it is the subtlest thing in this file.
  */
 
 import {
@@ -28,7 +28,7 @@ const DEFAULT_BASE_URL = "http://localhost:3000/api/v1";
 
 /**
  * Read at call time rather than module load so tests can point it elsewhere.
- * NEXT_PUBLIC_* is inlined at build time, hence the literal property access —
+ * NEXT_PUBLIC_* is inlined at build time, hence the literal property access -
  * `process.env[key]` would not be substituted.
  */
 function baseUrl(): string {
@@ -51,7 +51,7 @@ export class ApiError extends Error {
     return this.status === 401;
   }
 
-  /** Logged in, but not a member of this org — or the role isn't enough. */
+  /** Logged in, but not a member of this org - or the role isn't enough. */
   get isForbidden(): boolean {
     return this.status === 403;
   }
@@ -78,7 +78,7 @@ export interface RequestOptions extends Omit<RequestInit, "body" | "method"> {
   auth?: boolean;
   /**
    * Internal. Set on `/auth/refresh` and `/auth/logout` so they never try to
-   * refresh on their own behalf — that would recurse.
+   * refresh on their own behalf - that would recurse.
    */
   skipRefresh?: boolean;
 }
@@ -94,14 +94,14 @@ export interface RequestOptions extends Omit<RequestInit, "body" | "method"> {
  *
  * That makes a concurrent refresh actively dangerous rather than merely wasteful.
  * Two requests hitting 401 together, or two open tabs waking at once, would each
- * present the same token — the second is a "reuse", and the user is logged out of
+ * present the same token - the second is a "reuse", and the user is logged out of
  * a session that was never compromised. Two guards prevent it:
  *
  *   in-page   one shared in-flight promise, so parallel calls await one refresh
  *   cross-tab a Web Lock, so only one tab refreshes at a time
  *
  * Neither is enough alone, and even holding both, the winner may have already done
- * the work — so the lock holder re-checks whether the token it was unhappy with is
+ * the work - so the lock holder re-checks whether the token it was unhappy with is
  * still the current one before spending it.
  */
 
@@ -114,7 +114,7 @@ function withRefreshLock<T>(fn: () => Promise<T>): Promise<T> {
   if (typeof navigator !== "undefined" && "locks" in navigator) {
     // `LockGrantedCallback<T>` is typed `(lock) => T`, so an async callback makes
     // T infer as `Promise<T>` and the result as `Promise<Promise<T>>`. The runtime
-    // awaits it — the lib type is just imprecise — and `.then` flattens it back
+    // awaits it - the lib type is just imprecise - and `.then` flattens it back
     // without needing a cast to say so.
     return navigator.locks.request(REFRESH_LOCK, fn).then((value) => value);
   }
@@ -137,7 +137,7 @@ async function rotate(): Promise<TokenPair | null> {
     setTokens(response);
     return getTokens();
   } catch (error) {
-    // A 401 means the session is genuinely over — unknown, expired, spent, or
+    // A 401 means the session is genuinely over - unknown, expired, spent, or
     // revoked, which the backend deliberately does not distinguish. Drop the pair
     // so the app stops presenting a dead credential.
     if (error instanceof ApiError && error.isUnauthorized) {
@@ -154,7 +154,7 @@ async function rotate(): Promise<TokenPair | null> {
 /**
  * Ensures the stored access token is not the one the caller is unhappy with.
  *
- * `staleAccessToken` is what the caller last used — either about to expire, or just
+ * `staleAccessToken` is what the caller last used - either about to expire, or just
  * rejected with a 401. If storage has moved on, another tab or request already
  * refreshed and the caller should simply use what's there.
  */
@@ -174,7 +174,7 @@ function ensureFreshTokens(
 }
 
 /**
- * One request, with the token kept fresh — but *not* unwrapped.
+ * One request, with the token kept fresh - but *not* unwrapped.
  *
  * Split out from `request` so the streaming endpoint can share every line of the
  * refresh logic above without going through `unwrap`, which reads the whole body
@@ -210,7 +210,7 @@ async function requestRaw(
 
   const response = await send(method, path, { body, headers, init, accessToken });
 
-  // Reactive: the server rejected a token we believed was live — clock skew, a
+  // Reactive: the server rejected a token we believed was live - clock skew, a
   // `logout-all` from another device, or a restart. One retry, never a loop:
   // `skipRefresh` is set on the retry so a second 401 propagates.
   if (response.status === 401 && auth && !skipRefresh && accessToken) {
@@ -270,7 +270,7 @@ async function send(
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (cause) {
-    // An aborted request is not a failed one — it is this app hanging up on
+    // An aborted request is not a failed one - it is this app hanging up on
     // purpose, which the streaming chat call does whenever someone leaves the
     // screen mid-answer. Dressing it up as "could not reach the server" would
     // put a network error on screen every time a user navigated away.
@@ -344,7 +344,7 @@ export const api = {
  *
  * Failures *before* the first byte still arrive as ordinary JSON with a real
  * status code, so they are unwrapped into an `ApiError` here exactly like any
- * other call — the backend is explicit that everything cheap enough to check
+ * other call - the backend is explicit that everything cheap enough to check
  * (session ownership, the turn cap, the rate limit) is checked before its
  * headers are flushed. Failures *after* that point cannot use a status code and
  * arrive as an `error` event inside the stream instead; parsing those is the
@@ -380,7 +380,7 @@ export async function apiStream(
 }
 
 /**
- * Absolute URL for a backend route — for links the browser must navigate to
+ * Absolute URL for a backend route - for links the browser must navigate to
  * rather than fetch, i.e. the Google OAuth handoff (`/auth/google`), which ends
  * in a redirect to Google and can't be an XHR.
  */

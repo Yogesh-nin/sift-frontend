@@ -28,7 +28,7 @@ import { DocumentRow } from "./document-row";
  * route, which is exactly the "nothing selected" case.
  *
  * On phones there is no room for two panes, so this one becomes the whole screen
- * at `/documents` and is hidden once a document is open — the standard collapse
+ * at `/documents` and is hidden once a document is open - the standard collapse
  * for this form, and the reason `hidden` is keyed on selection rather than on a
  * breakpoint alone.
  */
@@ -40,14 +40,19 @@ export function DocumentListPane({ orgId }: { orgId: string }) {
   return (
     <div
       className={cn(
-        "flex w-full min-w-0 shrink-0 flex-col border-border bg-surface-2 md:w-80 md:border-r",
+        // The root font-size is 14px, so a Tailwind spacing unit is 3.5px here,
+        // not 4px - `w-80` is 280px, not 320px. The pane holds a title, a
+        // byline and a status badge on one row, so it gets a real workspace
+        // width (322px at `lg`, the width Teams gives its own list) rather than
+        // the narrowest one the content survives.
+        "flex w-full min-w-0 shrink-0 flex-col border-border bg-surface-2 md:w-80 md:border-r lg:w-92",
         // A document is open: on a phone the content pane owns the screen.
         selectedId ? "hidden md:flex" : "flex",
       )}
     >
-      <div className="shrink-0 border-b border-border px-3 py-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-title-3 truncate text-foreground">Documents</h2>
+      <div className="shrink-0 border-b border-border px-4 py-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-title-2 truncate text-foreground">Documents</h2>
           <Button size="sm" asChild>
             <Link href={`/orgs/${orgId}/documents/new`}>
               <Plus className="size-4" aria-hidden />
@@ -56,10 +61,10 @@ export function DocumentListPane({ orgId }: { orgId: string }) {
           </Button>
         </div>
 
-        <div className="mt-2.5 flex gap-2">
+        <div className="mt-3 flex gap-2">
           <div className="relative min-w-0 flex-1">
             <Search
-              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden
             />
             <Input
@@ -67,11 +72,11 @@ export function DocumentListPane({ orgId }: { orgId: string }) {
               value={model.search}
               onChange={(event) => model.setSearch(event.target.value)}
               // The backend rejects anything longer with a 400 whose copy is about
-              // a malformed link — not what happened if you pasted a paragraph.
+              // a malformed link - not what happened if you pasted a paragraph.
               maxLength={SEARCH_MAX_LENGTH}
               placeholder="Search titles"
               aria-label="Search documents by title"
-              className="h-8 pl-8"
+              className="h-9 pl-9"
             />
           </div>
 
@@ -79,7 +84,7 @@ export function DocumentListPane({ orgId }: { orgId: string }) {
             value={model.sort}
             onChange={(event) => model.setSort(event.target.value as DocumentSort)}
             aria-label="Sort documents"
-            className="h-8 w-auto shrink-0"
+            className="h-9 w-auto shrink-0"
           >
             <option value="created">Newest</option>
             <option value="updated">Recent</option>
@@ -89,7 +94,7 @@ export function DocumentListPane({ orgId }: { orgId: string }) {
 
       {/*
         The results are the answer to what was typed above, and a sighted user
-        sees the list change. This is the same fact for anyone who cannot — it
+        sees the list change. This is the same fact for anyone who cannot - it
         covers the debounce window too, not just the settled count.
       */}
       <p aria-live="polite" className="sr-only">
@@ -105,13 +110,13 @@ export function DocumentListPane({ orgId }: { orgId: string }) {
       {/*
         The quota warning lives in this pane rather than in the content area
         because this is where "New" is. The failure it prevents is a 402 on save
-        — i.e. after someone has already written the document — so it has to be
+        - i.e. after someone has already written the document - so it has to be
         visible at the moment they decide to start one.
       */}
       {model.quotaWarning ? (
         <div
           className={cn(
-            "shrink-0 border-b px-3 py-2.5",
+            "shrink-0 border-b px-4 py-3",
             model.atQuota
               ? "border-destructive/40 bg-destructive-subtle"
               : "border-border bg-muted",
@@ -126,15 +131,15 @@ export function DocumentListPane({ orgId }: { orgId: string }) {
             {model.quotaWarning.count.toLocaleString("en")} of{" "}
             {model.quotaWarning.limit.toLocaleString("en")} documents used.{" "}
             {model.atQuota
-              ? "Delete something before writing anything new — a new document will be refused on save."
+              ? "Delete something before writing anything new - a new document will be refused on save."
               : "Deleting documents you no longer need will free up room."}
           </p>
         </div>
       ) : null}
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
         {model.loadError ? (
-          <div className="px-2 py-6">
+          <div className="px-3 py-6">
             <p className="text-body-strong text-foreground">
               {model.loadError.title}
             </p>
@@ -160,7 +165,10 @@ export function DocumentListPane({ orgId }: { orgId: string }) {
           />
         ) : (
           <>
-            <ul>
+            {/* Rows are separated rather than stacked flush: a continuous
+                stripe of text is what makes a list of this density read as a
+                wall instead of as items. */}
+            <ul className="space-y-0.5">
               {model.documents.map((document) => (
                 <DocumentRow
                   key={document.id}
@@ -187,9 +195,9 @@ export function DocumentListPane({ orgId }: { orgId: string }) {
 /** Skeletons mirroring the real row's two-line geometry, so nothing jumps. */
 function LoadingRows() {
   return (
-    <ul aria-hidden>
+    <ul aria-hidden className="space-y-0.5">
       {[0, 1, 2, 3, 4].map((index) => (
-        <li key={index} className="px-2.5 py-2.5">
+        <li key={index} className="px-3 py-3">
           <div className="h-3.5 w-3/5 animate-pulse rounded-sm bg-muted" />
           <div className="mt-2 h-3 w-2/5 animate-pulse rounded-sm bg-muted" />
         </li>
@@ -202,7 +210,7 @@ function LoadingRows() {
  * Two different empty states, because they need two different answers.
  *
  * "This organization has no documents" is an invitation to write one. "Your
- * search matched nothing" is not — offering "New document" there would suggest
+ * search matched nothing" is not - offering "New document" there would suggest
  * the search term becomes the title, and the useful move is clearing the filter
  * or, now that it exists, searching inside the documents instead.
  */
@@ -217,7 +225,7 @@ function EmptyState({
 }) {
   if (filtered) {
     return (
-      <div className="px-2.5 py-8">
+      <div className="px-3 py-8">
         <p className="text-body-strong text-foreground">
           No document title matches &ldquo;{search.trim()}&rdquo;
         </p>
@@ -236,7 +244,7 @@ function EmptyState({
   }
 
   return (
-    <div className="px-2.5 py-8">
+    <div className="px-3 py-8">
       <p className="text-body-strong text-foreground">No documents yet</p>
       <p className="mt-1.5 text-caption leading-relaxed text-muted-foreground">
         Documents are written in Markdown and shared with everyone in this
@@ -256,7 +264,7 @@ function EmptyState({
  * Auto-loads the next page when the sentinel scrolls into view, with a real
  * button as the actual control.
  *
- * The button is not a fallback — it is the accessible path. Infinite scroll on
+ * The button is not a fallback - it is the accessible path. Infinite scroll on
  * its own is unreachable by keyboard, so the observer is the convenience and the
  * button is the contract. `loadMore` is guarded in the hook, so an observer that
  * fires twice can't spend two requests.
@@ -287,14 +295,14 @@ function LoadMore({
 
   if (!hasMore) {
     return shown > 0 ? (
-      <p className="px-2.5 py-3 text-caption text-muted-foreground">
+      <p className="px-3 py-3 text-caption text-muted-foreground">
         {shown.toLocaleString("en")} {shown === 1 ? "document" : "documents"}
       </p>
     ) : null;
   }
 
   return (
-    <div ref={sentinel} className="px-2.5 py-3">
+    <div ref={sentinel} className="px-3 py-3">
       <Button
         size="sm"
         variant="outline"

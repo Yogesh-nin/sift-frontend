@@ -30,7 +30,7 @@ export interface VerifyEmailModel {
  * whose address was just confirmed successfully.
  *
  * Plain state and a bare promise rather than `useMutation`, and that is not a
- * style preference — it was a bug. React mounts, tears down, and remounts
+ * style preference - it was a bug. React mounts, tears down, and remounts
  * effects in development; the ref survives that, so `mutate()` ran once, but
  * React Query detaches a mutation observer when its subscription is torn down,
  * so the result arrived at nothing and the screen sat on "Confirming…" forever.
@@ -38,8 +38,8 @@ export interface VerifyEmailModel {
  * bought nothing to pay for that. The query cache is still notified below,
  * because two *queries* really do change here.
  *
- * Whoever arrives may not be signed in *in this browser* — the link is commonly
- * opened on a phone from a mail client — so nothing here assumes a session.
+ * Whoever arrives may not be signed in *in this browser* - the link is commonly
+ * opened on a phone from a mail client - so nothing here assumes a session.
  */
 export function useVerifyEmail(token: string | null): VerifyEmailModel {
   const queryClient = useQueryClient();
@@ -63,7 +63,7 @@ export function useVerifyEmail(token: string | null): VerifyEmailModel {
         setStatus("verified");
         // `GET /auth/me` carries `emailVerified`, and the pending-invitations
         // list was a 403 until this moment. Both are stale the instant this
-        // succeeds — and both are no-ops when nobody is signed in here.
+        // succeeds - and both are no-ops when nobody is signed in here.
         void queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
         void queryClient.invalidateQueries({ queryKey: queryKeys.myInvitations });
       })

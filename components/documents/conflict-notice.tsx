@@ -11,13 +11,13 @@ import type { ConflictInfo } from "@/lib/document-errors";
  * **Deliberately a banner above the editor, not a modal.** A modal would cover
  * the text this is about, and the first thing anyone does here is look at what
  * they wrote to decide whether it is worth keeping. The editor stays live and
- * editable underneath — they can copy paragraphs out, or merge by hand, before
+ * editable underneath - they can copy paragraphs out, or merge by hand, before
  * choosing.
  *
  * **Both ways out are destructive, and both are labelled as such.** There is no
  * merge: the backend has no three-way diff and inventing one in the client would
  * be worse than an honest choice. What there *isn't* is a third option that
- * silently retries — re-sending with the server's fresh version is one line of
+ * silently retries - re-sending with the server's fresh version is one line of
  * code and is exactly the lost update the compare-and-swap was built to stop, so
  * it is never something this component does on its own.
  */
@@ -58,7 +58,7 @@ export function ConflictNotice({
                 </span>
               </>
             ) : null}
-            . Your changes have not been saved and are still in the editor below —
+            . Your changes have not been saved and are still in the editor below -
             nothing has been lost yet.
           </p>
 
@@ -82,7 +82,7 @@ export function ConflictNotice({
           </div>
 
           <p className="mt-3 text-xs text-muted-foreground">
-            Copy anything you want to keep before choosing — neither option merges
+            Copy anything you want to keep before choosing - neither option merges
             the two versions.
           </p>
         </div>

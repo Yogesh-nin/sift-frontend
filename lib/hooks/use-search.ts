@@ -11,7 +11,7 @@ import { SEARCH_RESULT_LIMIT } from "@/lib/search-config";
  * Deliberately plainer than `useDocumentList`, and every difference is a
  * consequence of what the endpoint is:
  *
- * **No `useInfiniteQuery`.** `nextCursor` is always `null` — search returns a
+ * **No `useInfiniteQuery`.** `nextCursor` is always `null` - search returns a
  * ranked top-K and does not page. Wiring an infinite query to it would build a
  * "load more" affordance that can never fire.
  *
@@ -26,7 +26,7 @@ import { SEARCH_RESULT_LIMIT } from "@/lib/search-config";
  *
  * **`staleTime: Infinity`.** The same question asked twice has the same answer
  * until the corpus changes, and asking again costs money. React Query's default
- * would refetch on window focus — for a search screen left open in a background
+ * would refetch on window focus - for a search screen left open in a background
  * tab, that is a request for switching applications. Returning to an earlier
  * query reads the cache.
  */

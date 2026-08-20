@@ -10,7 +10,7 @@ import { Wordmark } from "@/components/brand/wordmark";
  * social proof for an auth screen is exactly the demo-only affordance principle 5
  * rules out.
  *
- * Hidden below `lg` rather than restacked — on a phone, the person wants the form,
+ * Hidden below `lg` rather than restacked - on a phone, the person wants the form,
  * and pushing it below a screenful of positioning is a worse experience than not
  * showing the positioning at all.
  */
@@ -56,7 +56,7 @@ export function BrandPanel() {
           Your team already wrote the answer down. Somewhere.
         </h2>
         <p className="mt-4 text-pretty text-sm leading-relaxed text-muted-foreground">
-          Sift keeps your team&rsquo;s documents and answers questions from them —
+          Sift keeps your team&rsquo;s documents and answers questions from them -
           so finding something no longer depends on remembering which document it
           was in.
         </p>

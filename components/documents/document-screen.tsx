@@ -12,7 +12,7 @@ import { IndexingPanel } from "./indexing-panel";
 import { Markdown } from "./markdown";
 
 /**
- * `/orgs/[orgId]/documents/[documentId]` — reading one document, beside the list.
+ * `/orgs/[orgId]/documents/[documentId]` - reading one document, beside the list.
  *
  * The pane owns its own scrollbar and pins a command bar to its top, so the
  * document's actions stay reachable however far down you have read. That command
@@ -112,7 +112,7 @@ export function DocumentScreen({
           <div className="mt-6 border-t border-border pt-6">
             {model.bodyPending ? (
               // The header above came from the list's cached summary, which
-              // carries every field except the body — so the page is already
+              // carries every field except the body - so the page is already
               // readable while only this part is still in flight.
               <div className="space-y-3" aria-hidden>
                 <div className="h-4 w-full animate-pulse rounded-sm bg-muted" />
@@ -124,7 +124,7 @@ export function DocumentScreen({
                 This document has a title and nothing else yet.
               </p>
             ) : (
-              /* The one place a document body becomes DOM. See markdown.tsx —
+              /* The one place a document body becomes DOM. See markdown.tsx -
                  this content is unsanitized text written by another member. */
               <Markdown>{model.document.content}</Markdown>
             )}
@@ -133,7 +133,7 @@ export function DocumentScreen({
           {/*
             Held back until the real document is in. While `bodyPending` is true
             the header above is the list's cached summary, whose `embeddingStatus`
-            is as old as whenever that page was fetched — starting a poll from it,
+            is as old as whenever that page was fetched - starting a poll from it,
             or worse offering "Re-index" against it, would be acting on a stale
             fact one request away from being replaced.
           */}
@@ -166,7 +166,7 @@ export function DocumentScreen({
         onConfirm={model.confirmDelete}
         loading={model.deleting}
         // Rendered *inside* the dialog on purpose. The dialog deliberately stays
-        // open when the delete fails, and its overlay covers the pane — so an
+        // open when the delete fails, and its overlay covers the pane - so an
         // error placed on the screen behind it would be invisible at exactly the
         // moment it matters.
         error={
@@ -215,7 +215,7 @@ function Pane({
  *
  * No indexing badge here, though the list rows carry one. On this screen the
  * `IndexingPanel` below says the same thing with room to explain it, and a badge
- * would be the second place on one page reporting one fact — the arrangement that
+ * would be the second place on one page reporting one fact - the arrangement that
  * eventually shows two different answers.
  */
 function Byline({ document }: { document: Document }) {

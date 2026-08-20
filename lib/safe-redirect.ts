@@ -9,7 +9,7 @@
  *
  * Rejected, in order of how easy each is to miss:
  *
- * - anything not starting with `/` — absolute URLs, and `javascript:`
+ * - anything not starting with `/` - absolute URLs, and `javascript:`
  * - `//host` and `/\host`, which browsers read as protocol-relative URLs to
  *   another origin despite the leading slash
  * - `/api/...`, which is not a page in this app

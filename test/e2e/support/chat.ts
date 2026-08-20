@@ -7,15 +7,15 @@ import { DOCUMENT_ID } from "./documents";
  *
  * The route-matching notes in `documents.ts` all apply. One addition specific to
  * these URLs: `**​/api/v1/orgs/<id>/chat/sessions/<sid>` does **not** match
- * `.../sessions/<sid>/messages` — a `*` in a Playwright glob does not cross a
- * `/` — so the transcript and the ask endpoint are always separate routes, which
+ * `.../sessions/<sid>/messages` - a `*` in a Playwright glob does not cross a
+ * `/` - so the transcript and the ask endpoint are always separate routes, which
  * is what lets a spec answer one and fail the other.
  *
  * ## What these mocks can and cannot prove about streaming
  *
  * `route.fulfill` delivers a body in one piece, so an SSE response mocked here
  * arrives as a single chunk. That exercises the framing, the event dispatch, and
- * the ordering of `delta`/`done`/`error` — but **not** the two things
+ * the ordering of `delta`/`done`/`error` - but **not** the two things
  * `lib/sse.ts` guards against at the byte level: a frame split across TCP chunks,
  * and a multi-byte character split across them. Those are unreachable from
  * Playwright's routing and are covered by the parser's own construction rather
@@ -40,7 +40,7 @@ export function chatSession(overrides: Record<string, unknown> = {}) {
   };
 }
 
-/** One citation, in the backend's shape — including the `score` the UI must never render. */
+/** One citation, in the backend's shape - including the `score` the UI must never render. */
 export function citation(overrides: Record<string, unknown> = {}) {
   return {
     marker: 1,
@@ -69,7 +69,7 @@ export function chatMessage(overrides: Record<string, unknown> = {}) {
   };
 }
 
-/** The session with its transcript — what `GET .../sessions/:id` answers. */
+/** The session with its transcript - what `GET .../sessions/:id` answers. */
 export function chatSessionDetail(overrides: Record<string, unknown> = {}) {
   return {
     ...chatSession(),
@@ -81,7 +81,7 @@ export function chatSessionDetail(overrides: Record<string, unknown> = {}) {
 /**
  * Serialises SSE frames exactly as the backend writes them.
  *
- * Every `data:` is JSON, deltas included — the backend does that so a newline
+ * Every `data:` is JSON, deltas included - the backend does that so a newline
  * inside an answer can't be read as a frame boundary, and a fixture that emitted
  * raw text would be testing a protocol the server doesn't speak.
  */
@@ -91,7 +91,7 @@ export function sseBody(frames: { event: string; data: unknown }[]): string {
     .join("");
 }
 
-/** The `done` payload — the only place the persisted message ids appear. */
+/** The `done` payload - the only place the persisted message ids appear. */
 export function doneEvent(overrides: Record<string, unknown> = {}) {
   return {
     event: "done",
@@ -122,7 +122,7 @@ export async function mockChatSessions(
       : route.fulfill({ json: { data: sessions, nextCursor } });
 
   // The list always sends `?limit=20`; the create is a bare POST to the same
-  // path. Both patterns are needed — neither matches the other's URL.
+  // path. Both patterns are needed - neither matches the other's URL.
   await page.route(`**/api/v1/orgs/${ORG_ID}/chat/sessions?*`, handler);
   await page.route(`**/api/v1/orgs/${ORG_ID}/chat/sessions`, handler);
 }
@@ -169,7 +169,7 @@ export async function mockChatFailure(
 }
 
 /**
- * `POST .../sessions/:id/messages` — the answer stream.
+ * `POST .../sessions/:id/messages` - the answer stream.
  *
  * Note the content type: the client asks for `text/event-stream` and parses the
  * body itself, so a fixture that answered JSON would be testing nothing the real
@@ -193,7 +193,7 @@ export async function mockAsk(
   );
 }
 
-/** Records every ask the screen makes, to count them — or prove there were none. */
+/** Records every ask the screen makes, to count them - or prove there were none. */
 export async function recordAsks(page: Page): Promise<string[]> {
   const calls: string[] = [];
 

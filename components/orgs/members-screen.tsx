@@ -3,19 +3,16 @@
 import { Loader2 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { AlertDialog } from "@/components/ui/alert-dialog";
-import { CopyField } from "@/components/ui/copy-field";
 import { PageHeading } from "@/components/app/app-shell";
+import { InvitationRow } from "@/components/orgs/invitation-row";
 import { InviteMemberForm } from "@/components/orgs/invite-member-form";
 import { MemberRow } from "@/components/orgs/member-row";
-import { RoleBadge } from "@/components/orgs/role-badge";
-import { absoluteTime, relativeTime } from "@/lib/format-time";
-import { inviteLink } from "@/lib/invite-link";
 import { useMembersScreen } from "@/lib/hooks/use-members-screen";
 
 /**
  * `/orgs/[orgId]/members`.
  *
- * Visible to everyone in the organization — `GET /orgs/:orgId/members` is not
+ * Visible to everyone in the organization - `GET /orgs/:orgId/members` is not
  * role-gated, and knowing who you work with isn't an admin privilege. What
  * changes with role is the *actions*: the invite form and the pending list are
  * OWNER/ADMIN only, and role changes are OWNER only.
@@ -84,7 +81,7 @@ export function MembersScreen({ orgId }: { orgId: string }) {
           </ul>
         ) : (
           // Only reachable if the list request succeeded and came back empty,
-          // which shouldn't happen — the request was made by a member.
+          // which shouldn't happen - the request was made by a member.
           <p className="px-1 py-8 text-sm text-muted-foreground">
             No members to show.
           </p>
@@ -100,9 +97,21 @@ export function MembersScreen({ orgId }: { orgId: string }) {
             Pending invitations
           </h2>
           <p className="mb-3 text-sm text-muted-foreground">
-            Not yet accepted. There&rsquo;s no way to cancel or re-send one yet —
-            an unaccepted invitation simply expires after seven days.
+            Not yet accepted. Withdrawing one kills its link straight away.
+            Lapsed invitations stay listed, because they&rsquo;re the ones worth
+            sending again - there&rsquo;s no re-send, so invite the address anew
+            for a fresh link.
           </p>
+
+          {model.withdrawError ? (
+            <Alert
+              title={model.withdrawError.title}
+              icon={model.withdrawError.icon}
+              className="mb-3"
+            >
+              {model.withdrawError.detail}
+            </Alert>
+          ) : null}
 
           <div className="border-y border-border">
             {model.invitationsLoading ? (
@@ -116,32 +125,12 @@ export function MembersScreen({ orgId }: { orgId: string }) {
             ) : model.invitations && model.invitations.length > 0 ? (
               <ul className="divide-y divide-border">
                 {model.invitations.map((invitation) => (
-                  <li key={invitation.id} className="px-1 py-4">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="font-medium text-foreground [overflow-wrap:anywhere]">
-                        {invitation.email}
-                      </span>
-                      <RoleBadge role={invitation.role} />
-                    </div>
-                    <p className="mt-0.5 text-sm text-muted-foreground">
-                      <span title={absoluteTime(invitation.createdAt)}>
-                        Invited {relativeTime(invitation.createdAt)}
-                      </span>
-                      {" · "}
-                      <span title={absoluteTime(invitation.expiresAt)}>
-                        expires {relativeTime(invitation.expiresAt)}
-                      </span>
-                    </p>
-
-                    {/* The link stays retrievable here, so losing the panel
-                        above doesn't strand an invitation nobody can send. */}
-                    <div className="mt-3">
-                      <CopyField
-                        value={inviteLink(invitation.token)}
-                        label={`Copy invite link for ${invitation.email}`}
-                      />
-                    </div>
-                  </li>
+                  <InvitationRow
+                    key={invitation.id}
+                    invitation={invitation}
+                    busy={model.withdrawingInvitationId === invitation.id}
+                    onWithdraw={model.withdrawInvitation}
+                  />
                 ))}
               </ul>
             ) : (
@@ -161,12 +150,17 @@ export function MembersScreen({ orgId }: { orgId: string }) {
         title={
           removingSelf ? "Leave this organization?" : "Remove this member?"
         }
+        // Naming the cascade, because it isn't recoverable and isn't guessable:
+        // removal deletes the person's chat conversations in this organization
+        // and withdraws invitations they sent, while their documents stay with
+        // the organization. Someone who assumed "removal just revokes access"
+        // would find out afterwards.
         description={
           removingSelf
-            ? "You'll lose access to everything in this organization. Getting back in needs a new invitation from someone who's still a member."
+            ? "You'll lose access to this organization right away. Your conversations here are deleted for good and any invitations you sent are withdrawn - documents you wrote stay with the organization. Getting back in needs a new invitation from someone who's still a member."
             : `${
                 model.removeTarget?.user.name ?? model.removeTarget?.user.email
-              } will lose access immediately. Adding them back needs a new invitation.`
+              } will lose access right away. Their conversations in this organization are deleted for good and any invitations they sent are withdrawn - documents they wrote stay. Adding them back needs a new invitation.`
         }
         confirmLabel={removingSelf ? "Leave organization" : "Remove member"}
         confirmVariant="destructive"

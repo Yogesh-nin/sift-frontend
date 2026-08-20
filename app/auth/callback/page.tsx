@@ -4,7 +4,7 @@ import { OAuthCallbackScreen } from "@/components/auth/oauth-callback-screen";
 
 export const metadata: Metadata = {
   title: "Signing in · Sift",
-  // A transient handoff page with a token in the URL — keep it out of indexes.
+  // A transient handoff page with a token in the URL - keep it out of indexes.
   robots: { index: false, follow: false },
 };
 

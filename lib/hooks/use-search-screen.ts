@@ -15,11 +15,11 @@ import { useSearch } from "./use-search";
  *
  * **Searching is submitted, not debounced.** The list filter fires on a timer
  * after each keystroke because it is a substring match on a title, where a prefix
- * is a genuinely useful query — "onb" really does narrow towards "onboarding".
+ * is a genuinely useful query - "onb" really does narrow towards "onboarding".
  * Semantic search has no such property. "how do I get reim" does not embed to
  * *nearly* the same vector as "how do I get reimbursed"; it embeds to whatever a
  * truncated word means, which is nothing in particular. So a debounced semantic
- * search spends paid model calls — against a 30/minute ceiling — computing
+ * search spends paid model calls - against a 30/minute ceiling - computing
  * answers to questions nobody asked, and shows the user a flickering list of
  * results for fragments. Pressing Enter is the correct interaction for a question
  * and the cheap one, which is a rare alignment.
@@ -27,18 +27,18 @@ import { useSearch } from "./use-search";
  * **The query lives in the URL.** Same reasoning as `orgId` being in the route:
  * a search is a place you can be, so it must survive a refresh, be shareable with
  * a colleague, and put the browser's Back button in charge of returning to the
- * previous one. It is also what lets the cache do its job — going back to an
+ * previous one. It is also what lets the cache do its job - going back to an
  * earlier search re-reads a cached answer instead of paying for it twice.
  */
 export interface SearchScreenModel {
-  /** What the input shows — updates on every keystroke. */
+  /** What the input shows - updates on every keystroke. */
   draft: string;
   setDraft: (value: string) => void;
   /** Submits the draft. Trims, and no-ops on an empty box rather than 400ing. */
   submit: () => void;
   clear: () => void;
 
-  /** The query actually searched for — from the URL, not the input. */
+  /** The query actually searched for - from the URL, not the input. */
   query: string;
   /** True before anyone has searched: the screen's opening state, not an empty result. */
   idle: boolean;
@@ -47,7 +47,7 @@ export interface SearchScreenModel {
   loading: boolean;
   error: AuthErrorMessage | null;
   retry: () => void;
-  /** A search ran and matched nothing — distinct from `idle` and from `error`. */
+  /** A search ran and matched nothing - distinct from `idle` and from `error`. */
   empty: boolean;
 }
 
@@ -62,7 +62,7 @@ export function useSearchScreen(orgId: string): SearchScreenModel {
   const [draft, setDraft] = useState(query);
 
   // The input follows the URL rather than owning it, so Back and Forward move it
-  // too — otherwise navigating back would change the results under a box still
+  // too - otherwise navigating back would change the results under a box still
   // showing the newer query, and the two would silently disagree.
   //
   // Adjusted *during render* rather than in an effect. This is React's documented

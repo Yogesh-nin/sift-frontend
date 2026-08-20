@@ -6,7 +6,7 @@ import type { Page, Route } from "@playwright/test";
  * These are UI-level tests: the backend repo already proves the API contract, so
  * mocking here keeps the suite runnable with nothing else started, and lets us
  * exercise responses that are awkward to provoke for real (429, a dead socket, an
- * expired access token). One real-backend happy path is a separate concern — see
+ * expired access token). One real-backend happy path is a separate concern - see
  * CLAUDE.md's testing conventions.
  */
 
@@ -40,7 +40,7 @@ export const CURRENT_USER = {
   memberships: [{ role: "OWNER", org: { id: ORG_ID, name: ORG_NAME } }],
 };
 
-/** `GET /orgs` — the same org as the membership above, with its timestamps. */
+/** `GET /orgs` - the same org as the membership above, with its timestamps. */
 export const MY_ORGS = [
   {
     id: ORG_ID,
@@ -78,7 +78,7 @@ export async function mockCurrentUser(page: Page) {
 /**
  * The two calls `/orgs` makes beyond `/auth/me`.
  *
- * `**​/api/v1/orgs` matches the list exactly — a `/orgs/**` pattern does *not*
+ * `**​/api/v1/orgs` matches the list exactly - a `/orgs/**` pattern does *not*
  * match it, which is why they are separate routes rather than one glob.
  */
 export async function mockOrgsLanding(
@@ -94,7 +94,7 @@ export async function mockOrgsLanding(
 /**
  * Opens the account menu and signs out.
  *
- * The control is a `menuitem` inside a Radix dropdown, not a bare button — a
+ * The control is a `menuitem` inside a Radix dropdown, not a bare button - a
  * spec that looked for a button would fail for the right reason but say the
  * wrong thing about why.
  */
@@ -103,7 +103,7 @@ export async function signOutFromMenu(page: Page) {
   await page.getByRole("menuitem", { name: "Sign out" }).click();
 }
 
-/** Asserts the account menu shows this address — i.e. `/auth/me` was answered. */
+/** Asserts the account menu shows this address - i.e. `/auth/me` was answered. */
 export async function expectSignedInAs(page: Page, email: string) {
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("menu").getByText(email).waitFor();
@@ -137,7 +137,7 @@ export async function mockAuthFailure(
 }
 
 /**
- * Kills the connection outright — what a blocked CORS preflight or a stopped
+ * Kills the connection outright - what a blocked CORS preflight or a stopped
  * backend looks like from JS, which is `ApiError` status 0.
  */
 export async function mockUnreachableApi(page: Page) {
@@ -161,7 +161,7 @@ export function storedTokens(page: Page) {
  *
  * `accessTokenAgeSeconds` ages the access token: pass something past the TTL to
  * land on a session whose access token is expired but whose refresh token is
- * live — the state that should trigger a silent refresh rather than a logout.
+ * live - the state that should trigger a silent refresh rather than a logout.
  */
 export async function seedSession(
   page: Page,

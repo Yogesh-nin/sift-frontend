@@ -13,7 +13,7 @@ import { useCurrentUser } from "@/lib/hooks/use-current-user";
 import { useSignOut } from "@/lib/hooks/use-sign-out";
 
 /**
- * The account menu — everything that belongs to the *user* rather than to an
+ * The account menu - everything that belongs to the *user* rather than to an
  * organization, which is why sessions live at `/settings/sessions` and not under
  * `/orgs/[orgId]/`. The token carries no org context; neither does a session.
  */
@@ -30,7 +30,7 @@ export function AccountMenu() {
         className="flex size-8 shrink-0 items-center justify-center rounded-full bg-rail-foreground/15 font-semibold text-rail-foreground transition-colors hover:bg-rail-foreground/25 focus-visible:outline-rail-foreground"
         aria-label="Account menu"
       >
-        {/* An initial where we have a name, an icon where we don't — never a
+        {/* An initial where we have a name, an icon where we don't - never a
             letter derived from the email, which for a shared or role address
             says nothing and looks like a mistake. */}
         {user?.name ? (

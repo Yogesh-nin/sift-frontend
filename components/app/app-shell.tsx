@@ -11,7 +11,7 @@ import { OrgRail } from "@/components/orgs/org-rail";
  *
  * **Nothing here scrolls the window.** The shell is pinned to the viewport and
  * each region scrolls independently, which is the structural difference between
- * a workspace and a website — the navigation must not travel away when you read
+ * a workspace and a website - the navigation must not travel away when you read
  * something long. `min-h-0` on the flex children is what actually allows that;
  * without it a flex child refuses to shrink below its content and the whole page
  * scrolls instead.
@@ -19,19 +19,19 @@ import { OrgRail } from "@/components/orgs/org-rail";
  * There is deliberately **no global search box** in the top bar, iconic as that
  * is in this form, and it stayed absent when search shipped. A box up here sits
  * beside the organization switcher, which makes it look like it searches across
- * organizations — and it cannot: every search names one org, because the backend
+ * organizations - and it cannot: every search names one org, because the backend
  * scopes the vector query to it. Search is a rail destination with a screen of
  * its own instead, which is also the honest shape for the results, since they are
  * passages that need room rather than a dropdown of titles. The title filter in
  * the document list pane stays where it is, scoped to what it can actually search.
  *
- * `orgId` is optional because two kinds of screen live in here — account-level
+ * `orgId` is optional because two kinds of screen live in here - account-level
  * ones like `/orgs` itself, which belong to no organization, and org-scoped ones,
  * which name theirs in the URL. The rail and switcher only appear for the second
  * kind; there is nothing to navigate within on the first.
  *
- * Stays a Server Component. Everything needing the browser — the rail's active
- * state, the switcher, the account menu, the banner — is a client island.
+ * Stays a Server Component. Everything needing the browser - the rail's active
+ * state, the switcher, the account menu, the banner - is a client island.
  */
 export function AppShell({
   orgId,
@@ -80,7 +80,7 @@ export function AppShell({
 }
 
 /**
- * The raised content layer — a white surface on the gray canvas, owning its own
+ * The raised content layer - a white surface on the gray canvas, owning its own
  * scrollbar so the rail and top bar never travel.
  *
  * Every route renders into one of these. It is not applied by `AppShell` itself
@@ -120,7 +120,7 @@ export function ContentSurface({
  * Page title, optional count, and the page's primary action.
  *
  * Fluent puts the count *beside* the title rather than under it, and keeps the
- * primary action on the same line — the density is the point of the form, and a
+ * primary action on the same line - the density is the point of the form, and a
  * stacked three-row header undoes it.
  */
 export function PageHeading({

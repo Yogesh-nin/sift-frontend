@@ -2,7 +2,7 @@
  * Turns a raw `User-Agent` into something a person can recognise.
  *
  * The backend records the header verbatim and lists "friendly device names" under
- * what it hasn't built — a real answer needs a maintained UA database. This is the
+ * what it hasn't built - a real answer needs a maintained UA database. This is the
  * cheap 90% instead: enough to tell "the iPhone" from "the work laptop", which is
  * the only question this screen has to answer.
  *

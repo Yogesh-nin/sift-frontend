@@ -22,7 +22,7 @@ export interface OrgsScreenModel {
   loadError: string | null;
 
   invitations: PendingInvitation[] | undefined;
-  /** Invitations can't be listed until the address is confirmed — say so, don't hide it. */
+  /** Invitations can't be listed until the address is confirmed - say so, don't hide it. */
   verificationPending: boolean;
 
   accept: (invitation: PendingInvitation) => void;

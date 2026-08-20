@@ -15,7 +15,7 @@ import { DOCUMENT_ID } from "./documents";
 export function searchHit(overrides: Record<string, unknown> = {}) {
   return {
     id: "chunk-1",
-    // Present in the response and deliberately never rendered — see
+    // Present in the response and deliberately never rendered - see
     // `search-result.tsx`. Kept in the fixture so a spec can prove that.
     score: 0.7311,
     chunkIndex: 2,
@@ -32,7 +32,7 @@ export function searchHit(overrides: Record<string, unknown> = {}) {
 }
 
 /**
- * `GET /orgs/:orgId/search` — a ranked page.
+ * `GET /orgs/:orgId/search` - a ranked page.
  *
  * `nextCursor` is hard-coded `null` rather than parameterised, because that is
  * what the endpoint always returns: search does not paginate, and a fixture that

@@ -4,7 +4,7 @@ import { ApiError } from "@/lib/api-client";
  * Turns a thrown error into something worth putting on screen.
  *
  * The backend's own messages are decent, but a few statuses deserve better than a
- * passthrough — and one deserves *worse*: login must not reveal whether an email
+ * passthrough - and one deserves *worse*: login must not reveal whether an email
  * is registered, so 401 is deliberately vague about which half was wrong.
  */
 
@@ -17,7 +17,7 @@ export interface AuthErrorMessage {
 
 /**
  * The three answers that don't depend on which endpoint was called. Exported so
- * `lib/org-errors.ts` says them identically rather than paraphrasing — "can't
+ * `lib/org-errors.ts` says them identically rather than paraphrasing - "can't
  * reach the server" meaning two different things in one product is worse than
  * either wording.
  */
@@ -59,7 +59,7 @@ export function oauthNotice(
   return {
     title: "That Google sign-in didn't complete",
     detail:
-      "No access token came back. The sign-in may have been cancelled or timed out — try again, or use your email and password.",
+      "No access token came back. The sign-in may have been cancelled or timed out - try again, or use your email and password.",
   };
 }
 
@@ -70,7 +70,7 @@ export function loginErrorMessage(error: unknown): AuthErrorMessage {
   switch (error.status) {
     case 401:
       // Says nothing about whether the account exists. The backend goes to the
-      // same trouble — identical message *and* timing — so leaking it here would
+      // same trouble - identical message *and* timing - so leaking it here would
       // undo that.
       return {
         title: "Incorrect email or password",
@@ -87,7 +87,7 @@ export function loginErrorMessage(error: unknown): AuthErrorMessage {
  * A confirmation link that didn't work.
  *
  * The backend answers 400 identically for unknown, expired, and already-spent
- * tokens — deliberately, since distinguishing them would let someone probe which
+ * tokens - deliberately, since distinguishing them would let someone probe which
  * tokens exist. So there is one message here, not three, and it names the remedy
  * rather than the cause: ask for a new link.
  */
@@ -117,7 +117,7 @@ export function resendVerificationErrorMessage(error: unknown): AuthErrorMessage
   switch (error.status) {
     case 400:
       // The server's own 60-second cooldown. Reachable despite the client-side
-      // one — a second tab, or a link sent at signup that this page never saw.
+      // one - a second tab, or a link sent at signup that this page never saw.
       return {
         title: "A link was just sent",
         detail:
@@ -126,7 +126,7 @@ export function resendVerificationErrorMessage(error: unknown): AuthErrorMessage
     case 409:
       return {
         title: "Already confirmed",
-        detail: "This address is confirmed — reload the page to catch up.",
+        detail: "This address is confirmed - reload the page to catch up.",
       };
     case 429:
       return RATE_LIMITED;

@@ -24,19 +24,19 @@ import type {
 } from "@/lib/api-types";
 
 /**
- * Reads and writes for chat sessions — everything except taking a turn, which is
+ * Reads and writes for chat sessions - everything except taking a turn, which is
  * a stream and lives in `use-chat-turn.ts`.
  *
  * **Nothing here polls.** The document screens poll because a background worker
  * changes state under them with no push channel. A conversation only changes when
  * the person looking at it says something, and the one thing that arrives on its
- * own — an answer — arrives over a connection this client is already holding
+ * own - an answer - arrives over a connection this client is already holding
  * open. A poll would be requests spent re-reading a transcript nobody else can
  * write to: sessions are private to their creator, so there is no second party.
  *
  * **None of these opt out of the global 403 redirect**, unlike the document
- * writes. Chat has no route that 403s for a reason other than membership — the
- * "this is not yours" case is a 404 by design — so a 403 genuinely means the org
+ * writes. Chat has no route that 403s for a reason other than membership - the
+ * "this is not yours" case is a 404 by design - so a 403 genuinely means the org
  * in the URL is not one you belong to, and /orgs is where to go.
  */
 
@@ -50,7 +50,7 @@ import type {
  * Worth knowing when reading a walk: the ordering key is `updatedAt`, so
  * answering an old conversation moves it to the front *during* pagination and a
  * later page may skip it. The backend documents this as intentional for a
- * conversation list, and it is — but it means the list is a view of recent
+ * conversation list, and it is - but it means the list is a view of recent
  * activity, not a stable index.
  */
 export function useChatSessionList(orgId: string) {
@@ -77,7 +77,7 @@ export function flattenSessions(
 /**
  * One session and its transcript.
  *
- * `staleTime: Infinity` — and this is not an optimisation, it is correctness.
+ * `staleTime: Infinity` - and this is not an optimisation, it is correctness.
  * The turn that is streaming right now writes its result into this cache entry
  * (see `use-chat-turn.ts`); a refetch on window focus, firing while an answer is
  * mid-flight, would replace the transcript with the server's copy, which does not
@@ -151,7 +151,7 @@ export function useRenameChatSession(orgId: string, sessionId: string) {
 /**
  * `DELETE /orgs/:orgId/chat/sessions/:sessionId`.
  *
- * Permanent — the messages cascade and there is no restore endpoint — which is
+ * Permanent - the messages cascade and there is no restore endpoint - which is
  * why the caller confirms first and offers no undo. `removeQueries` on the detail
  * entry rather than invalidating it: invalidating would refetch an id that is now
  * a 404 and paint an error on a screen the user is already leaving.

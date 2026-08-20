@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * Client-side mirrors of the backend's document DTOs.
  *
- * These exist to fail fast and say something useful — not to be the real check.
+ * These exist to fail fast and say something useful - not to be the real check.
  * The backend re-validates everything, so a constraint here is a courtesy.
  *
  * backend: src/documents/documents.constants.ts, src/documents/dto/*.dto.ts
@@ -16,18 +16,18 @@ export const TITLE_MAX_LENGTH = 200;
 export const CONTENT_MAX_LENGTH = 100_000;
 
 /**
- * backend: MAX_SEARCH_LENGTH — matched to the title limit, because titles are the
+ * backend: MAX_SEARCH_LENGTH - matched to the title limit, because titles are the
  * only field `?q=` searches.
  *
  * Enforced as a `maxLength` on the search box rather than as a schema rule. Going
  * over is a 400 from the list endpoint, and that endpoint's 400 copy is about a
- * malformed link — which is not what happened if someone simply pasted a
+ * malformed link - which is not what happened if someone simply pasted a
  * paragraph into the filter. Capping the input is the honest fix.
  */
 export const SEARCH_MAX_LENGTH = TITLE_MAX_LENGTH;
 
 /**
- * Both limits are plain `.length` checks, and that is correct here — unlike the
+ * Both limits are plain `.length` checks, and that is correct here - unlike the
  * password rule in `auth.ts`, which counts *bytes* because bcrypt does.
  * `class-validator`'s `@MaxLength` measures a JavaScript string the same way
  * `String.prototype.length` does, so these two numbers agree exactly.

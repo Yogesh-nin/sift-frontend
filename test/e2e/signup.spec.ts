@@ -14,12 +14,12 @@ async function fillAccountFields(page: Page) {
   await page.getByLabel("Password", { exact: true }).fill("correct-horse-battery");
 }
 
-test.describe("/signup — founding an organization", () => {
+test.describe("/signup - founding an organization", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/signup");
   });
 
-  test("collects identity only — no organization name", async ({ page }) => {
+  test("collects identity only - no organization name", async ({ page }) => {
     await expect(
       page.getByRole("heading", { name: "Create your account", level: 1 }),
     ).toBeVisible();
@@ -95,7 +95,7 @@ test.describe("/signup — founding an organization", () => {
   });
 });
 
-test.describe("/signup?invitation= — joining one", () => {
+test.describe("/signup?invitation= - joining one", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(`/signup?invitation=${INVITE_TOKEN}`);
   });
@@ -112,7 +112,7 @@ test.describe("/signup?invitation= — joining one", () => {
   test("hides Google sign-in, which cannot carry an invitation", async ({ page }) => {
     // OAuth signup founds its own org and leaves the invitation pending. The
     // backend has a recovery path for that now, but this frontend has no screen
-    // for it yet — so the button would still strand the user.
+    // for it yet - so the button would still strand the user.
     await expect(page.getByRole("link", { name: /continue with google/i })).toHaveCount(
       0,
     );
@@ -130,7 +130,7 @@ test.describe("/signup?invitation= — joining one", () => {
     expect(body).not.toHaveProperty("orgName");
   });
 
-  test("skips the naming step — the org already has a name", async ({ page }) => {
+  test("skips the naming step - the org already has a name", async ({ page }) => {
     await mockAuthSuccess(page, "signup");
 
     await fillAccountFields(page);
@@ -154,7 +154,7 @@ test.describe("/signup?invitation= — joining one", () => {
     await expect(
       page.getByText("This invitation is for a different email"),
     ).toBeVisible();
-    // The global 403 handler sends users to /orgs. It must not fire here — the
+    // The global 403 handler sends users to /orgs. It must not fire here - the
     // user has no session and no org to be sent to.
     await expect(page).toHaveURL(/\/signup/);
   });
@@ -171,7 +171,7 @@ test.describe("/signup?invitation= — joining one", () => {
   test("treats a repeated invitation parameter as absent", async ({ page }) => {
     await page.goto(`/signup?invitation=${INVITE_TOKEN}&invitation=other`);
 
-    // Ambiguous input for a single-use credential — fall back to the safe path
+    // Ambiguous input for a single-use credential - fall back to the safe path
     // rather than guessing which one was meant.
     await expect(
       page.getByRole("heading", { name: "Create your account", level: 1 }),

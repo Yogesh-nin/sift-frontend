@@ -22,7 +22,7 @@ import { useOrgMembership } from "./use-org-membership";
  */
 export interface DocumentScreenModel {
   document: Document | undefined;
-  /** True while `document` is the summary seeded from the list — body not in yet. */
+  /** True while `document` is the summary seeded from the list - body not in yet. */
   bodyPending: boolean;
   loading: boolean;
   loadError: AuthErrorMessage | null;
@@ -57,7 +57,7 @@ export function useDocumentScreen(
         // means Back lands on a guaranteed 404.
         router.replace(`/orgs/${orgId}/documents`);
       },
-      // Deliberately left open on failure — the dialog is where the reason is
+      // Deliberately left open on failure - the dialog is where the reason is
       // shown, and closing it would hide the explanation.
     });
   }, [deleteMutation, documentId, router, orgId]);

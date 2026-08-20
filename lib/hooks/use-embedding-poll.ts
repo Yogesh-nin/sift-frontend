@@ -18,7 +18,7 @@ import {
  * `refetchInterval` is called by React Query outside the render pass, so this is
  * an ordinary mutation of instance state and not a render side effect.
  *
- * One clock per query — call the hook once per query, not once per component.
+ * One clock per query - call the hook once per query, not once per component.
  * Sharing one across two queries would let whichever polled first decide the
  * other's backoff.
  */

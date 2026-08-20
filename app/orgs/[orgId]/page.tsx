@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 /**
  * The organization's home. `params` is a Promise in Next.js 16, and `orgId` is
- * passed down explicitly rather than read from a context — the same rule the
+ * passed down explicitly rather than read from a context - the same rule the
  * data hooks follow.
  */
 export default async function OrgOverviewPage({

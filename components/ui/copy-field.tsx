@@ -6,7 +6,7 @@ import { Button } from "./button";
 import { Input } from "./input";
 
 /**
- * A value the user has to take somewhere else — here, an invitation link.
+ * A value the user has to take somewhere else - here, an invitation link.
  *
  * The text is always visible in a read-only input, not hidden behind a copy
  * button. `navigator.clipboard` needs a secure context and can be refused by the
@@ -20,7 +20,7 @@ export function CopyField({
   label,
 }: {
   value: string;
-  /** Accessible name for the copy button — several of these can share a screen. */
+  /** Accessible name for the copy button - several of these can share a screen. */
   label: string;
 }) {
   const [copied, setCopied] = React.useState(false);
@@ -37,7 +37,7 @@ export function CopyField({
       setCopied(true);
     } catch {
       // Refused, or no clipboard API. The value is on screen and selectable, so
-      // there is nothing to report — saying "copy failed" would be alarming
+      // there is nothing to report - saying "copy failed" would be alarming
       // about a fallback that already works.
     }
   };

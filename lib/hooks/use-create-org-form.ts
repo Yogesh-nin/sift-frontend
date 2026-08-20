@@ -12,7 +12,7 @@ import { queryKeys } from "@/lib/query-keys";
 import { orgNameSchema, type OrgNameValues } from "@/lib/validation/orgs";
 
 /**
- * `/orgs/new` — an additional organization for someone who already has an account.
+ * `/orgs/new` - an additional organization for someone who already has an account.
  *
  * Distinct from `/welcome`, which *renames* the one the backend created at signup.
  * This one calls `POST /orgs` and makes the caller its OWNER. Worth keeping

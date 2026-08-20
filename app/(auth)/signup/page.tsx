@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * One route, two signup paths — chosen by the presence of `?invitation=`.
+ * One route, two signup paths - chosen by the presence of `?invitation=`.
  *
  * The token is read here rather than in a client hook so the mode is settled
  * before the form mounts (no flash of the wrong fields, no Suspense boundary).
@@ -19,7 +19,7 @@ export default async function SignupPage({
   const { invitation } = await searchParams;
 
   // A repeated `?invitation=a&invitation=b` arrives as an array. Ambiguous input
-  // for a single-use credential — treat it as absent rather than picking one.
+  // for a single-use credential - treat it as absent rather than picking one.
   const invitationToken = typeof invitation === "string" ? invitation : null;
 
   return <SignupScreen invitationToken={invitationToken} />;

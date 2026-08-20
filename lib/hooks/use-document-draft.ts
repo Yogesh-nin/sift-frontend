@@ -15,7 +15,7 @@ import type { DocumentFormValues } from "@/lib/validation/documents";
  * **Why `sessionStorage` and not `localStorage`.** A draft is another
  * organization's content sitting on whatever machine it was typed on.
  * `sessionStorage` is scoped to the tab and dies with it, so an abandoned draft
- * doesn't outlive the session on a shared computer — the same instinct behind not
+ * doesn't outlive the session on a shared computer - the same instinct behind not
  * caching document bodies anywhere durable. It is cleared explicitly on a
  * successful save, so the restore prompt only ever appears for work that really
  * was interrupted.
@@ -36,7 +36,7 @@ function draftKey(orgId: string, documentId: string | undefined): string {
 interface StoredDraft extends DocumentFormValues {
   /**
    * The version the draft was based on. On the edit screen a draft built against
-   * an older version than the one now on the server is not restorable as-is —
+   * an older version than the one now on the server is not restorable as-is -
    * the user has to be told rather than silently handed a stale base.
    */
   version: number | null;
@@ -93,7 +93,7 @@ export function useDocumentDraft(
     try {
       sessionStorage.removeItem(key);
     } catch {
-      // Nothing to do — the draft is stale at worst.
+      // Nothing to do - the draft is stale at worst.
     }
   }, [key]);
 
@@ -116,8 +116,8 @@ export function useWarnOnUnload(enabled: boolean): void {
     if (!enabled) return;
 
     const handler = (event: BeforeUnloadEvent) => {
-      // The message is ignored by every current browser — calling preventDefault
-      // is the whole API now — but the assignment is what older ones needed.
+      // The message is ignored by every current browser - calling preventDefault
+      // is the whole API now - but the assignment is what older ones needed.
       event.preventDefault();
       event.returnValue = "";
     };

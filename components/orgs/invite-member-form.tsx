@@ -10,7 +10,7 @@ import { inviteLink } from "@/lib/invite-link";
 import { useInviteMemberForm } from "@/lib/hooks/use-invite-member-form";
 
 /**
- * Invite by email — and then hand the link over, because nothing is emailed.
+ * Invite by email - and then hand the link over, because nothing is emailed.
  *
  * The panel that appears after a successful invite is the point of this
  * component, not a flourish. `POST /orgs/:orgId/invitations` answers with the

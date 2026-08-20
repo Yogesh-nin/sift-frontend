@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { googleAuthUrl } from "@/lib/api/auth";
 
-/** Google's mark, from their branding guidelines. Decorative — the label says the rest. */
+/** Google's mark, from their branding guidelines. Decorative - the label says the rest. */
 function GoogleMark() {
   return (
     <svg viewBox="0 0 18 18" className="size-4" aria-hidden>
@@ -33,7 +33,7 @@ function GoogleMark() {
  * renders an `<a>` with the button's styling so keyboard and middle-click behave
  * the way a link should.
  *
- * Not a `next/link` either — the destination is a different origin, so client-side
+ * Not a `next/link` either - the destination is a different origin, so client-side
  * routing has nothing to do here.
  */
 export function GoogleButton({ label }: { label: string }) {

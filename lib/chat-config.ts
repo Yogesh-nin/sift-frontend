@@ -1,7 +1,7 @@
 /**
  * Limits the chat screens mirror from the backend.
  *
- * Every one of these is a value the server enforces — they are duplicated here so
+ * Every one of these is a value the server enforces - they are duplicated here so
  * the UI can stop someone *before* a refusal rather than explain one afterwards.
  * That makes them a drift risk, so each names the constant it mirrors.
  */
@@ -25,7 +25,7 @@ export const CHAT_SESSIONS_PAGE_SIZE = 20;
  * What an untitled session is called on screen.
  *
  * `title` is null until the first question, and a session only exists once
- * someone has asked one — so this is normally visible for the second or two a
+ * someone has asked one - so this is normally visible for the second or two a
  * first answer takes, not as a permanent state.
  */
 export const UNTITLED_SESSION = "New conversation";

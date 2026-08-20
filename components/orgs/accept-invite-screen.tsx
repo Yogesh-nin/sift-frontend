@@ -7,7 +7,7 @@ import { AuthFooterLink, AuthHeading } from "@/components/auth/auth-shell";
 import { useAcceptInvite } from "@/lib/hooks/use-accept-invite";
 
 /**
- * `/invite/[token]` — the one link an invitation is handed out as.
+ * `/invite/[token]` - the one link an invitation is handed out as.
  *
  * It has to work for two arrivals that look identical from the outside: someone
  * who already has a Sift account, and someone who doesn't. Splitting the link
@@ -15,7 +15,7 @@ import { useAcceptInvite } from "@/lib/hooks/use-accept-invite";
  * make the *sender* guess which, and they don't know.
  *
  * The organization's name is deliberately absent, because there is no endpoint
- * that will reveal it before the token is redeemed — and adding one would let
+ * that will reveal it before the token is redeemed - and adding one would let
  * anyone probe for organizations by guessing tokens. The copy says what is
  * actually known rather than inventing a name to fill the space.
  */
@@ -27,7 +27,7 @@ export function AcceptInviteScreen({ token }: { token: string }) {
       <>
         <AuthHeading title="You've been invited to Sift">
           Sift is a shared knowledge base. Accepting adds you to the organization
-          that invited you — create an account with the address the invitation
+          that invited you - create an account with the address the invitation
           was sent to, or sign in if you already have one.
         </AuthHeading>
 

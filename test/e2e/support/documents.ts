@@ -9,7 +9,7 @@ import { CURRENT_USER, ORG_ID } from "./auth";
  * 1. `**​/api/v1/orgs/<id>/documents` matches the list and **not** the detail.
  *    `**​/api/v1/orgs/<id>/documents/*` is the opposite. Always two routes.
  * 2. The list is called with a query string (`?limit=20&sort=created`), and
- *    Playwright's glob matches against the URL *including* the query — so the
+ *    Playwright's glob matches against the URL *including* the query - so the
  *    list pattern needs a trailing `*` to survive it.
  * 3. Playwright tries handlers in **reverse** registration order, so a spec that
  *    wants a narrower answer registers it *after* the shared mock.
@@ -32,7 +32,7 @@ export const OTHER_PERSON = {
 export function documentSummary(overrides: Record<string, unknown> = {}) {
   return {
     // `READY` is the default because it is the resting state of a working
-    // document, and because anything else makes the screen *poll* — every spec
+    // document, and because anything else makes the screen *poll* - every spec
     // that doesn't care about indexing would otherwise fire background requests
     // for its whole duration. Specs about M3 set this explicitly.
     embeddingStatus: "READY",
@@ -63,7 +63,7 @@ export function page(
   return { data, nextCursor };
 }
 
-/** `GET /orgs/:orgId` — the counts the overview and quota banner read. */
+/** `GET /orgs/:orgId` - the counts the overview and quota banner read. */
 export async function mockOrgCounts(
   page_: Page,
   {
@@ -88,7 +88,7 @@ export async function mockOrgCounts(
 }
 
 /**
- * `GET /orgs/:orgId/documents` — one page, regardless of query.
+ * `GET /orgs/:orgId/documents` - one page, regardless of query.
  *
  * The trailing `*` in the pattern is load-bearing: the hook always sends
  * `?limit=…&sort=…`, and a pattern without it matches nothing.
@@ -118,10 +118,10 @@ export async function mockDocumentDetail(page_: Page, document: unknown) {
 }
 
 /**
- * `GET /orgs/:orgId/documents/:documentId/chunks` — the indexing panel's listing.
+ * `GET /orgs/:orgId/documents/:documentId/chunks` - the indexing panel's listing.
  *
  * Registered separately from `mockDocumentDetail` because the detail pattern
- * (`.../documents/doc-1`) does **not** match this URL — the trailing `/chunks`
+ * (`.../documents/doc-1`) does **not** match this URL - the trailing `/chunks`
  * segment puts it outside the glob. See note 1 at the top of this file.
  */
 export async function mockDocumentChunks(
@@ -214,7 +214,7 @@ export async function mockDocumentFailure(
   );
 }
 
-/** `POST /orgs/:orgId/documents/:documentId/reembed` — the 202 acknowledgement. */
+/** `POST /orgs/:orgId/documents/:documentId/reembed` - the 202 acknowledgement. */
 export async function mockReembed(page_: Page) {
   await page_.route(
     `**/api/v1/orgs/${ORG_ID}/documents/${DOCUMENT_ID}/reembed`,

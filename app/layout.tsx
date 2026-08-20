@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Sift",
-  description: "Multi-tenant AI knowledge base — search and chat over your team's documents.",
+  description: "Multi-tenant AI knowledge base - search and chat over your team's documents.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           nothing scrolls the whole window.
           OWN-WORLD: pure-gray Fluent neutrals (chroma 0), a gray canvas holding
           white surfaces, Fluent's paired elevation ramp, 4px corners, Segoe UI at
-          a 14px base. Accent is teal in Fluent's brand role — the Teams structure
+          a 14px base. Accent is teal in Fluent's brand role - the Teams structure
           without Microsoft's brand color.
           STORY: the visitor reads this as a work tool they already know how to
           operate, finds a document in the standing list, and reads it beside that

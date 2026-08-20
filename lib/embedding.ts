@@ -3,7 +3,7 @@ import type { EmbeddingStatus } from "@/lib/api-types";
 /**
  * Everything the UI needs to say about a document's search index, in one place.
  *
- * The backend's M3 pipeline is asynchronous and has **no push channel** — a
+ * The backend's M3 pipeline is asynchronous and has **no push channel** - a
  * document is saved, a BullMQ job embeds it a second or two later, and nothing
  * tells the browser. So the two things this file owns are the *words* for each
  * state (shared by the list badge and the document's indexing panel, which would
@@ -45,7 +45,7 @@ export interface EmbeddingCopy {
  * there.
  *
  * **Search now exists, and this copy still doesn't send anyone to it.** The
- * temptation once M4 shipped was to make `READY` read "find it in search" — but
+ * temptation once M4 shipped was to make `READY` read "find it in search" - but
  * these words appear on a list row and a panel *about one document*, where the
  * useful fact is whether this document is indexed, not where to go next. The
  * state that would most want a link, `FAILED`, is precisely the one where search
@@ -74,7 +74,7 @@ export const EMBEDDING_COPY: Record<EmbeddingStatus, EmbeddingCopy> = {
     badge: "Indexing failed",
     headline: "Indexing failed",
     detail:
-      "The document itself is safe and everyone can still read it — only its search index is missing. Re-indexing will try again.",
+      "The document itself is safe and everyone can still read it - only its search index is missing. Re-indexing will try again.",
   },
 };
 
@@ -87,7 +87,7 @@ export const EMBEDDING_COPY: Record<EmbeddingStatus, EmbeddingCopy> = {
  *
  * A give-up is not optional here. The backend splits producer from consumer with
  * `EMBEDDING_WORKER_ENABLED`, so a deployment can legitimately run with **no
- * worker at all** — in which case `PENDING` is permanent, and a poll with no
+ * worker at all** - in which case `PENDING` is permanent, and a poll with no
  * ceiling would hammer the API forever on a document that will never move. The
  * panel keeps a "Check again" control for exactly this case, so giving up costs
  * one click rather than the truth.
@@ -126,7 +126,7 @@ export type EmbeddingPollTarget = "detail" | "list";
  * How long to wait before the next poll, or `false` to stop.
  *
  * Pure, and takes elapsed time rather than an attempt count, because the two stop
- * agreeing the moment React Query pauses polling for a backgrounded tab — which
+ * agreeing the moment React Query pauses polling for a backgrounded tab - which
  * it does by default, and which is the behaviour we want.
  */
 export function embeddingPollInterval(

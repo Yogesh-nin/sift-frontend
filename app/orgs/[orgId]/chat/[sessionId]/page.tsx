@@ -7,11 +7,11 @@ export const metadata: Metadata = {
 };
 
 /**
- * `/orgs/[orgId]/chat/[sessionId]` — one conversation.
+ * `/orgs/[orgId]/chat/[sessionId]` - one conversation.
  *
  * The id is in the URL for the same reason `orgId` is: a conversation is a place
  * you can be, so it survives a refresh and the Back button moves between
- * conversations. Unlike a document link, this one is **not shareable** — sessions
+ * conversations. Unlike a document link, this one is **not shareable** - sessions
  * are private to whoever started them, and a colleague opening this URL gets a
  * 404 by design.
  *

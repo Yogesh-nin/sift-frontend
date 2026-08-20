@@ -17,7 +17,7 @@ import { useReembedDocument } from "./use-document-mutations";
  * Everything the indexing panel does. No JSX.
  *
  * `status` and `canReembed` arrive as arguments rather than being fetched here,
- * because the screen above already holds the document and the viewer's role —
+ * because the screen above already holds the document and the viewer's role -
  * re-deriving them would mean a second `/auth/me` observer and a second source of
  * truth for the same field, which is exactly how two parts of one screen end up
  * disagreeing about whether a document is indexed.
@@ -26,7 +26,7 @@ export interface IndexingPanelModel {
   status: EmbeddingStatus;
   headline: string;
   detail: string;
-  /** The status will change on its own — the panel says so, and something is polling. */
+  /** The status will change on its own - the panel says so, and something is polling. */
   inFlight: boolean;
 
   expanded: boolean;
@@ -67,7 +67,7 @@ export function useIndexingPanel(
    * five minutes rather than hammering the API forever. This is the click that
    * costs.
    *
-   * One invalidation covers both queries — the chunk key is nested under the
+   * One invalidation covers both queries - the chunk key is nested under the
    * document key, so the prefix match catches it without naming it.
    */
   const refresh = useCallback(() => {

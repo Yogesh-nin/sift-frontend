@@ -4,7 +4,7 @@ import { ChatTurnProvider } from "@/components/chat/chat-turn-provider";
 /**
  * Two panes: the standing list of conversations, and whichever one is open.
  *
- * The list lives in a layout for the reason the document list does — it survives
+ * The list lives in a layout for the reason the document list does - it survives
  * navigation between `/chat` and `/chat/[sessionId]`, keeping its scroll position
  * and loaded pages instead of re-fetching on every move.
  *

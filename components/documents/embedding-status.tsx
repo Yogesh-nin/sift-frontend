@@ -15,11 +15,11 @@ const TONE: Record<EmbeddingStatus, string> = {
  * **`READY` draws nothing**, and that is the point of the component rather than
  * an omission. Once the pipeline works, "Indexed" is the state of essentially
  * every row, and a badge on every row of a healthy list is decoration that trains
- * people to stop reading badges — which is precisely when the `FAILED` one stops
+ * people to stop reading badges - which is precisely when the `FAILED` one stops
  * working. So this renders only the three states that are *worth interrupting
  * for*: not indexed yet, indexing, or failed.
  *
- * The full state, `READY` included, is on the document's own page — see
+ * The full state, `READY` included, is on the document's own page - see
  * `indexing-panel.tsx`. That panel is also why this stays badge-shaped: a row is
  * not the place to explain anything.
  *

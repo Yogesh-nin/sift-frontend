@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * UI-level E2E only — the backend repo already covers the API contract itself.
+ * UI-level E2E only - the backend repo already covers the API contract itself.
  *
  * Port 3001, not 3000: the backend listens on 3000, so the two would collide.
  */

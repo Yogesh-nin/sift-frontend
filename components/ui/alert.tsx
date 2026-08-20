@@ -20,7 +20,7 @@ const TONE_ICONS = {
 
 export interface AlertProps {
   tone?: keyof typeof TONE_STYLES;
-  /** Overrides the tone's default icon — used to distinguish a network failure. */
+  /** Overrides the tone's default icon - used to distinguish a network failure. */
   icon?: keyof typeof TONE_ICONS;
   title?: string;
   children: React.ReactNode;
@@ -28,12 +28,12 @@ export interface AlertProps {
 }
 
 /**
- * Form-level message — the failures a single field can't own, like bad
+ * Form-level message - the failures a single field can't own, like bad
  * credentials or an unreachable server.
  *
  * Not a live region: the callers here render it after a submit and move focus to
  * it, which announces it once. A live region *and* a focus move would announce
- * twice. Tone is never the only signal — each tone carries its own icon and the
+ * twice. Tone is never the only signal - each tone carries its own icon and the
  * text says what happened.
  */
 export function Alert({

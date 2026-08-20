@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Design tokens — Fluent 2, in the Microsoft Teams register.
+ * Design tokens - Fluent 2, in the Microsoft Teams register.
  *
  * This is a deliberate execution of the category convention, not an invented
  * world: the brief named Teams, so Fluent's own decisions win over taste. Where
@@ -17,37 +17,37 @@
  *   3. **It is dense.** Body is 14px, not 15 or 16, and controls are 32px tall.
  *      Loosening the density makes it a generic SaaS app wearing Fluent's colors.
  *
- * The accent is **teal, not Teams purple** — the product should sit in Fluent's
+ * The accent is **teal, not Teams purple** - the product should sit in Fluent's
  * family without wearing Microsoft's brand color. It occupies Fluent's brand
  * role exactly: `--primary` is brand80, hover darkens to brand70, pressed to
  * brand60. That direction is inverted in dark mode, where Fluent lightens.
  *
  * Contrast: WCAG 2.2 AA is binding per PRODUCT.md. Text pairs clear 4.5:1 and
  * control boundaries clear 3:1 in both presentations. `--border` is Fluent's
- * `strokeeutral2` — decorative, below 3:1 — so anything whose edge is the sole
+ * `strokeeutral2` - decorative, below 3:1 - so anything whose edge is the sole
  * indicator of a control uses `--control` (`strokeNeutral1`).
  */
 :root {
-  /* Fluent neutralBackground3 — the app canvas the panes sit on. #f5f5f5 */
+  /* Fluent neutralBackground3 - the app canvas the panes sit on. #f5f5f5 */
   --background: oklch(0.9702 0 0);
-  /* neutralForeground1 — #242424 */
+  /* neutralForeground1 - #242424 */
   --foreground: oklch(0.2686 0 0);
 
-  /* neutralBackground1 — content surfaces: panes, cards, dialogs, inputs. #ffffff */
+  /* neutralBackground1 - content surfaces: panes, cards, dialogs, inputs. #ffffff */
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.2686 0 0);
 
-  /* neutralBackground2 — the secondary list pane, one step down from content. #fafafa */
+  /* neutralBackground2 - the secondary list pane, one step down from content. #fafafa */
   --surface-2: oklch(0.9851 0 0);
 
   /* neutralBackground1Hover / subtle fills. #f0f0f0 */
   --muted: oklch(0.9551 0 0);
-  /* neutralForeground3 — secondary text. #616161, 5.9:1 on white */
+  /* neutralForeground3 - secondary text. #616161, 5.9:1 on white */
   --muted-foreground: oklch(0.5103 0 0);
 
-  /* strokeNeutral2 — dividers. Decorative; does NOT reach 3:1. #e0e0e0 */
+  /* strokeNeutral2 - dividers. Decorative; does NOT reach 3:1. #e0e0e0 */
   --border: oklch(0.9067 0 0);
-  /* strokeNeutral1 — control boundaries. #d1d1d1 */
+  /* strokeNeutral1 - control boundaries. #d1d1d1 */
   --control: oklch(0.8628 0 0);
 
   /* Brand ramp. Teal in Fluent's brand roles. */
@@ -55,7 +55,7 @@
   --primary-hover: oklch(0.446 0.092 218);
   --primary-pressed: oklch(0.398 0.084 218);
   --primary-foreground: oklch(1 0 0);
-  /* brandBackground2 — selected row tint, hovered rail item. */
+  /* brandBackground2 - selected row tint, hovered rail item. */
   --primary-subtle: oklch(0.958 0.021 218);
 
   /* The chrome: top bar and left rail carry the brand, the way Teams' does. */
@@ -168,7 +168,7 @@
   /*
    * Fluent specifies the *platform* sans, and on Windows that resolves to real
    * Segoe UI Variable. Substituting a self-hosted face here would be a more
-   * "designed" choice and a less faithful one — Segoe is not licensable for web
+   * "designed" choice and a less faithful one - Segoe is not licensable for web
    * self-hosting outside Microsoft's own properties, and the stack below is what
    * Fluent itself ships. Non-Windows visitors land on their own platform sans,
    * which is the graceful degradation Fluent intends, not an accident.
@@ -204,7 +204,7 @@ body {
  * Fluent's type ramp, as utilities. Sizes are in px-equivalents of the 14px root
  * so the names match Fluent's own and stay checkable against its documentation.
  *
- * Display faces in this system differ by *weight and size*, never by family —
+ * Display faces in this system differ by *weight and size*, never by family -
  * Segoe UI Variable's Display optical size is the only switch, and it is applied
  * automatically above 18px by the font itself.
  */
@@ -231,14 +231,14 @@ body {
   font-weight: 600;
 }
 
-/** Fluent Body1Strong — a heading inside dense content, at body size. */
+/** Fluent Body1Strong - a heading inside dense content, at body size. */
 @utility text-body-strong {
   font-size: 1rem;
   line-height: 1.4286;
   font-weight: 600;
 }
 
-/** Fluent Caption1 — 12px. Timestamps, counts, secondary metadata. */
+/** Fluent Caption1 - 12px. Timestamps, counts, secondary metadata. */
 @utility text-caption {
   font-size: 0.8571rem;
   line-height: 1.3333;
@@ -258,6 +258,45 @@ body {
     outline-offset: 1px;
     border-radius: var(--radius-md);
   }
+}
+
+/*
+ * The brand loader (`components/brand/brand-loader.tsx`).
+ *
+ * Both keyframes start *and* end on the static mark's own values - 0.45 opacity
+ * on a scattered source, an unscaled dot - so the reduced-motion rule below,
+ * which cuts every animation to one 0.01ms pass, leaves the logo looking like
+ * the logo rather than freezing it mid-fade.
+ */
+@keyframes brand-trace {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes brand-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+@utility animate-brand-trace {
+  animation: brand-trace 1.4s ease-in-out infinite;
+}
+
+@utility animate-brand-pulse {
+  /* An SVG shape scales about the *viewBox* origin without these two. */
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brand-pulse 1.4s ease-in-out infinite;
 }
 
 /* Respect a reduced-motion preference across every transition in the product. */

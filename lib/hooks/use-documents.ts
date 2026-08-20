@@ -41,7 +41,7 @@ import type {
  * the backend has no push channel: a document is saved, a background worker
  * embeds it a second or two later, and the only way a browser finds out is by
  * asking again. The schedule, and the reason it eventually stops asking, are in
- * `lib/embedding.ts`. Polling is keyed on the *status* — a document that is
+ * `lib/embedding.ts`. Polling is keyed on the *status* - a document that is
  * `READY` or `FAILED` is not going to move, and neither is a query about one.
  */
 
@@ -55,7 +55,7 @@ export interface DocumentListFilters {
  * The paginated document list.
  *
  * `useInfiniteQuery` over the backend's keyset cursor. `getNextPageParam` reads
- * `nextCursor` and nothing else — a full page is explicitly not a signal that
+ * `nextCursor` and nothing else - a full page is explicitly not a signal that
  * more exist, and inferring one from `data.length === limit` would loop forever
  * on an exactly-full last page.
  *
@@ -102,7 +102,7 @@ export function flattenDocuments(
  * `placeholderData` seeds the header from whatever the list already loaded, so
  * opening a document paints its title, author and dates immediately and only the
  * body streams in. The list carries every field except `content`, which is why
- * this works at all — and why the placeholder is marked as such rather than
+ * this works at all - and why the placeholder is marked as such rather than
  * written into the cache: a summary is not a document, and treating it as one
  * would render an empty body as if it were real.
  */
@@ -125,7 +125,7 @@ export function useDocument(orgId: string, documentId: string) {
 }
 
 /**
- * `GET /orgs/:orgId/documents/:documentId/chunks` — how a document was split.
+ * `GET /orgs/:orgId/documents/:documentId/chunks` - how a document was split.
  *
  * **Disabled until asked for.** Every other read on this screen is small and
  * unconditional; this one carries the full text of every chunk, so a maximum
@@ -154,7 +154,7 @@ export function useDocumentChunks(
 }
 
 /**
- * `GET /orgs/:orgId` — the org with its counts.
+ * `GET /orgs/:orgId` - the org with its counts.
  *
  * Separate from the list because it answers a question the list structurally
  * cannot: how many documents there are in total. A keyset-paginated client only

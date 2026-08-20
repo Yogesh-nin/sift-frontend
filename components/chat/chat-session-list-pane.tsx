@@ -19,8 +19,8 @@ import type { ChatSession } from "@/lib/api-types";
 /**
  * The standing list of conversations, beside the open one.
  *
- * Structurally the document list pane's twin — same layout, same layout-hosted
- * persistence, same accessible "Load more" over an intersection observer — with
+ * Structurally the document list pane's twin - same layout, same layout-hosted
+ * persistence, same accessible "Load more" over an intersection observer - with
  * two differences that come from what a conversation is:
  *
  * **It is yours alone.** Sessions are private to whoever started them; there is
@@ -44,14 +44,17 @@ export function ChatSessionListPane({ orgId }: { orgId: string }) {
   return (
     <div
       className={cn(
-        "flex w-full min-w-0 shrink-0 flex-col border-border bg-surface-2 md:w-72 md:border-r",
+        // Same width as the document list pane, deliberately: they are the same
+        // furniture in the same slot, and a rail whose neighbour changes width
+        // as you move between sections reads as the layout shifting under you.
+        "flex w-full min-w-0 shrink-0 flex-col border-border bg-surface-2 md:w-80 md:border-r lg:w-92",
         // A conversation is open: on a phone the transcript owns the screen.
         selectedId ? "hidden md:flex" : "flex",
       )}
     >
-      <div className="shrink-0 border-b border-border px-3 py-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-title-3 truncate text-foreground">Chat</h2>
+      <div className="shrink-0 border-b border-border px-4 py-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-title-2 truncate text-foreground">Chat</h2>
           <Button size="sm" asChild>
             {/*
               A link to the index route rather than a button that creates a
@@ -66,9 +69,9 @@ export function ChatSessionListPane({ orgId }: { orgId: string }) {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
         {loadError ? (
-          <div className="px-2 py-6">
+          <div className="px-3 py-6">
             <p className="text-body-strong text-foreground">
               {loadError.title}
             </p>
@@ -87,13 +90,14 @@ export function ChatSessionListPane({ orgId }: { orgId: string }) {
         ) : list.isLoading ? (
           <LoadingRows />
         ) : sessions.length === 0 ? (
-          <p className="text-caption px-2.5 py-8 leading-relaxed text-muted-foreground">
+          <p className="text-caption px-3 py-8 leading-relaxed text-muted-foreground">
             No conversations yet. Ask a question and one starts here, named after
             what you asked.
           </p>
         ) : (
           <>
-            <ul>
+            {/* Separated rather than flush, matching the document list. */}
+            <ul className="space-y-0.5">
               {sessions.map((session) => (
                 <SessionRow
                   key={session.id}
@@ -127,7 +131,7 @@ export function ChatSessionListPane({ orgId }: { orgId: string }) {
  * rule: rename and delete live on the conversation's own screen rather than as
  * controls nested inside a link.
  *
- * The stamp is `updatedAt` — last activity, which is also what the list is
+ * The stamp is `updatedAt` - last activity, which is also what the list is
  * ordered by, so the times read top to bottom in order instead of appearing
  * shuffled.
  */
@@ -148,14 +152,14 @@ function SessionRow({
         href={`/orgs/${orgId}/chat/${session.id}`}
         aria-current={selected ? "page" : undefined}
         className={cn(
-          "relative block rounded-md px-2.5 py-2 transition-colors",
+          "relative block rounded-md px-3 py-3 transition-colors",
           selected ? "bg-primary-subtle" : "hover:bg-muted",
         )}
       >
         {selected ? (
           <span
             aria-hidden
-            className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-primary"
+            className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary"
           />
         ) : null}
 
@@ -173,7 +177,7 @@ function SessionRow({
         </h3>
 
         <span
-          className="text-caption mt-0.5 block truncate text-muted-foreground"
+          className="text-caption mt-1 block truncate text-muted-foreground"
           title={absoluteTime(session.updatedAt)}
         >
           {answering ? (
@@ -192,9 +196,9 @@ function SessionRow({
 /** Skeletons mirroring the real row's two-line geometry, so nothing jumps. */
 function LoadingRows() {
   return (
-    <ul aria-hidden>
+    <ul aria-hidden className="space-y-0.5">
       {[0, 1, 2, 3].map((index) => (
-        <li key={index} className="px-2.5 py-2.5">
+        <li key={index} className="px-3 py-3">
           <div className="h-3.5 w-3/5 animate-pulse rounded-sm bg-muted" />
           <div className="mt-2 h-3 w-2/5 animate-pulse rounded-sm bg-muted" />
         </li>
@@ -205,7 +209,7 @@ function LoadingRows() {
 
 /**
  * Auto-loads the next page when the sentinel scrolls into view, with a real
- * button as the actual control — the same arrangement as the document list, and
+ * button as the actual control - the same arrangement as the document list, and
  * for the same reason: infinite scroll alone is unreachable by keyboard, so the
  * observer is the convenience and the button is the contract.
  */
@@ -235,7 +239,7 @@ function LoadMore({
 
   if (!hasMore) {
     return shown > 0 ? (
-      <p className="text-caption px-2.5 py-3 text-muted-foreground">
+      <p className="text-caption px-3 py-3 text-muted-foreground">
         {shown.toLocaleString("en")}{" "}
         {shown === 1 ? "conversation" : "conversations"}
       </p>
@@ -243,7 +247,7 @@ function LoadMore({
   }
 
   return (
-    <div ref={sentinel} className="px-2.5 py-3">
+    <div ref={sentinel} className="px-3 py-3">
       <Button
         size="sm"
         variant="outline"

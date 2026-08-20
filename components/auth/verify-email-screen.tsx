@@ -13,7 +13,7 @@ import { POST_AUTH_DESTINATION } from "@/lib/hooks/use-establish-session";
  *
  * Four states, and the fourth is the one worth spelling out: someone can arrive
  * here with no token at all, by typing the path or by a mail client mangling the
- * URL. That isn't an error to apologise for — it's a page with nothing to do,
+ * URL. That isn't an error to apologise for - it's a page with nothing to do,
  * and it says so.
  *
  * All behaviour is in `useVerifyEmail`; the only non-markup line is the hook call.
@@ -25,7 +25,7 @@ export function VerifyEmailScreen({ token }: { token: string | null }) {
     return (
       <>
         <AuthHeading title="Confirming your email">
-          One moment — checking the link you followed.
+          One moment - checking the link you followed.
         </AuthHeading>
         <p
           className="flex items-center gap-2 text-sm text-muted-foreground"
@@ -103,7 +103,7 @@ export function VerifyEmailScreen({ token }: { token: string | null }) {
   return (
     <>
       <AuthHeading title="Nothing to confirm here">
-        This page needs the link from your confirmation email — the whole link,
+        This page needs the link from your confirmation email - the whole link,
         including everything after the question mark.
       </AuthHeading>
 

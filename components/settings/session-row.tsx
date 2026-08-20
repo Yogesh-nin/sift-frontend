@@ -6,7 +6,7 @@ import { deviceLabel } from "@/lib/device-label";
 import { absoluteTime, relativeTime } from "@/lib/format-time";
 import type { Session } from "@/lib/api-types";
 
-/** Mobile vs. desktop glyph. Cosmetic — the label carries the real information. */
+/** Mobile vs. desktop glyph. Cosmetic - the label carries the real information. */
 function DeviceIcon({ userAgent }: { userAgent: string | null }) {
   const isMobile = userAgent
     ? /\b(iPhone|iPad|Android|Mobile)\b/.test(userAgent)

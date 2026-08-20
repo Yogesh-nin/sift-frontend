@@ -21,8 +21,8 @@ import {
  * The document screens.
  *
  * UI-level, against mocked responses: the backend repo already proves the API
- * contract, and several of the cases that matter most here — a 409 mid-edit, a
- * 402 quota, a 403 on someone else's document — are awkward to provoke for real
+ * contract, and several of the cases that matter most here - a 409 mid-edit, a
+ * 402 quota, a 403 on someone else's document - are awkward to provoke for real
  * and trivial to mock.
  *
  * The two behaviours worth stating as *claims* rather than test names:
@@ -83,7 +83,7 @@ test.describe("document list", () => {
     ).toBeVisible();
     // An unedited document names its author; an edited one names the editor.
     // "Written by", not "Created by", to match the wording on the document's own
-    // page — the two screens described the same fact with two different verbs.
+    // page - the two screens described the same fact with two different verbs.
     await expect(page.getByText("Written by Alice")).toBeVisible();
     await expect(page.getByText("Edited by Bob")).toBeVisible();
   });
@@ -110,7 +110,7 @@ test.describe("document list", () => {
 
     await page.getByLabel("Search documents by title").fill("nothing matches");
 
-    // The empty-search state must not offer "write the first one" — the search
+    // The empty-search state must not offer "write the first one" - the search
     // term is not a title, and the useful move is clearing the filter.
     await expect(page.getByText(/No document title matches/)).toBeVisible();
     await expect(
@@ -151,7 +151,7 @@ test.describe("document list", () => {
     await mockDocumentList(page, pageOf([documentSummary()], "cursor-2"));
     await page.goto(documentsUrl);
 
-    // A one-row page with a cursor still has more — which is exactly the case a
+    // A one-row page with a cursor still has more - which is exactly the case a
     // client inferring "more" from `data.length === limit` gets wrong.
     const next = page.waitForRequest((req) =>
       req.url().includes("cursor=cursor-2"),
@@ -182,7 +182,7 @@ test.describe("reading a document", () => {
     await expect(
       page.getByRole("heading", { name: "Onboarding checklist", level: 1 }),
     ).toBeVisible();
-    // `# Onboarding` in the body renders as h2, not a second h1 — the document's
+    // `# Onboarding` in the body renders as h2, not a second h1 - the document's
     // title is the page's only h1.
     await expect(
       page.getByRole("heading", { name: "Onboarding", level: 2 }),
@@ -307,7 +307,7 @@ test.describe("creating", () => {
   test("creates a document and opens it", async ({ page }) => {
     await signedIn(page);
     // The list pane stays mounted beside the editor, so its request must be
-    // answered here too — registered first, so the POST route below wins for POST.
+    // answered here too - registered first, so the POST route below wins for POST.
     await mockDocumentList(page, pageOf([]));
     await page.route(`**/api/v1/orgs/${ORG_ID}/documents`, (route) =>
       route.request().method() === "POST"

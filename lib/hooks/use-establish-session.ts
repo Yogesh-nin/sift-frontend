@@ -10,7 +10,7 @@ import { setTokens } from "@/lib/auth";
  *
  * Narrower than `AuthResponse` on purpose: the OAuth callback reconstructs this
  * from a URL fragment, which carries no `user` object. Nothing here reads `user`
- * anyway — `GET /auth/me` is the source of truth for identity, and it returns
+ * anyway - `GET /auth/me` is the source of truth for identity, and it returns
  * memberships that the login response doesn't.
  */
 export interface IssuedTokens {
@@ -23,7 +23,7 @@ export interface IssuedTokens {
 export const POST_AUTH_DESTINATION = "/orgs";
 
 /**
- * Where a *brand-new founder* lands — the step that gives their auto-created
+ * Where a *brand-new founder* lands - the step that gives their auto-created
  * organization a real name. Signup no longer collects one (see
  * `lib/validation/auth.ts`), so without this the first thing they'd see is a name
  * the server made up for them.
@@ -31,8 +31,8 @@ export const POST_AUTH_DESTINATION = "/orgs";
 export const POST_SIGNUP_DESTINATION = "/welcome";
 
 /**
- * The three things that must happen after *any* successful authentication —
- * password login, signup, refresh-on-callback — in the order they must happen.
+ * The three things that must happen after *any* successful authentication -
+ * password login, signup, refresh-on-callback - in the order they must happen.
  *
  * Every entry point calls this rather than doing it itself, so none of them can
  * drift (an early version that forgot the cache reset showed the previous user's
@@ -52,7 +52,7 @@ export function useEstablishSession() {
       //    second user on the same browser must not inherit the first one's orgs.
       queryClient.clear();
 
-      // 3. `replace`, not `push` — the back button should not return to a login
+      // 3. `replace`, not `push` - the back button should not return to a login
       //    form the user has already passed through.
       router.replace(destination);
     },

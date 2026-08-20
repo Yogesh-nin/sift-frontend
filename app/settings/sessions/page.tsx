@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Account-level, not org-level — sessions belong to the *user*, and the token
+ * Account-level, not org-level - sessions belong to the *user*, and the token
  * carries no org context. Hence `/settings/...` rather than `/orgs/[orgId]/...`.
  */
 export default function SessionsPage() {

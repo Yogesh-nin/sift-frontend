@@ -19,8 +19,8 @@ import type { Chunk, EmbeddingStatus } from "@/lib/api-types";
  * What the search index knows about this document, at the foot of the document.
  *
  * This is M3's whole user-facing surface. The pipeline behind it is invisible by
- * construction — a save queues a background job, a worker chunks the markdown and
- * embeds each piece, and nothing tells the browser any of it happened — so the
+ * construction - a save queues a background job, a worker chunks the markdown and
+ * embeds each piece, and nothing tells the browser any of it happened - so the
  * panel does two jobs: it reports the state honestly while it moves, and it lets
  * a reader see *exactly* what was embedded.
  *
@@ -31,7 +31,7 @@ import type { Chunk, EmbeddingStatus } from "@/lib/api-types";
  * lost.
  *
  * The chunk listing is a disclosure because the response carries the full text of
- * every chunk — a maximum-length document is a couple of hundred of them. Closed,
+ * every chunk - a maximum-length document is a couple of hundred of them. Closed,
  * this panel costs no request at all.
  *
  * View only; behaviour lives in `useIndexingPanel`.
@@ -73,7 +73,7 @@ export function IndexingPanel({
         {/*
           Re-index and "Check again" are mutually exclusive on purpose. While
           something is in flight the useful act is waiting, and the backend agrees
-          — asking to re-embed a PROCESSING document is a 409. Offering a button
+          - asking to re-embed a PROCESSING document is a 409. Offering a button
           whose only outcome is that error would be an invitation to earn it.
         */}
         {model.inFlight ? (
@@ -94,7 +94,7 @@ export function IndexingPanel({
       </div>
 
       {/*
-        The status changes without anyone acting — a poll lands and the heading
+        The status changes without anyone acting - a poll lands and the heading
         above silently becomes a different sentence. This is the only thing that
         tells a screen-reader user it moved.
       */}
@@ -104,8 +104,8 @@ export function IndexingPanel({
 
       {model.reembedError ? (
         <Alert
-          // "Already indexing" is not a failure — it is the answer someone wanted,
-          // arriving a moment too early — so it is not dressed as one.
+          // "Already indexing" is not a failure - it is the answer someone wanted,
+          // arriving a moment too early - so it is not dressed as one.
           tone={model.status === "PROCESSING" ? "info" : "error"}
           icon={model.reembedError.icon}
           title={model.reembedError.title}
@@ -158,8 +158,8 @@ function StatusIcon({ status }: { status: EmbeddingStatus }) {
  * The chunks themselves.
  *
  * Rendered as **text, never as markdown**, and that is deliberate twice over. The
- * point of this listing is to show the exact string that became a vector —
- * heading-path prefix, list syntax, fence markers and all — so formatting it
+ * point of this listing is to show the exact string that became a vector -
+ * heading-path prefix, list syntax, fence markers and all - so formatting it
  * would hide the very thing being inspected. It also keeps this off the
  * unsanitized-markdown path that `markdown.tsx` exists to contain.
  */
@@ -198,7 +198,7 @@ function ChunkListing({
     return (
       <p className="mt-3 text-caption leading-relaxed text-muted-foreground">
         {model.inFlight
-          ? "Nothing has been indexed yet — this fills in once the job finishes."
+          ? "Nothing has been indexed yet - this fills in once the job finishes."
           : "This document produced no sections, which happens when it has a title and no content worth embedding."}
       </p>
     );
@@ -218,7 +218,7 @@ function ChunkListing({
         <p className="mt-2 rounded-md border border-border bg-muted px-3 py-2 text-caption leading-relaxed text-foreground">
           These sections describe an <strong>earlier version</strong> of this
           document. They stay in place, and stay searchable, until the new content
-          finishes indexing — the old index is more useful than none.
+          finishes indexing - the old index is more useful than none.
         </p>
       ) : null}
 

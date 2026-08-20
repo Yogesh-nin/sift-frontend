@@ -35,7 +35,7 @@ test.describe("/auth/verify-email", () => {
     await expect(page.getByText(CURRENT_USER.email)).toBeVisible();
 
     // The token is single-use. A second POST would be answered 400 and would
-    // show "that link didn't work" to someone who had just succeeded — which is
+    // show "that link didn't work" to someone who had just succeeded - which is
     // exactly what React's development double-invoke would cause without the
     // ref guard in `useVerifyEmail`.
     expect(calls).toBe(1);
@@ -74,7 +74,7 @@ test.describe("/auth/verify-email", () => {
     await page.goto(`/auth/verify-email?token=${TOKEN}`);
 
     // The backend refuses to distinguish the three cases, so the UI must not
-    // pretend to either — one message, naming the remedy.
+    // pretend to either - one message, naming the remedy.
     await expect(page.getByText("That link didn't work")).toBeVisible();
     await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
   });

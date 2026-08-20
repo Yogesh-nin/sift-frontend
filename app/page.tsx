@@ -1,84 +1,54 @@
+import type { Metadata } from "next";
+import { EntryRedirect } from "@/components/auth/entry-redirect";
+
+export const metadata: Metadata = {
+  title: "Sift",
+  description:
+    "Multi-tenant AI knowledge base - search and chat over your team's documents.",
+};
+
 /**
- * Skeleton landing page: proves the app boots and can reach the backend.
+ * The entry point: a fork, not a screen.
  *
- * The health check runs on the server (this is a Server Component), so it works
- * even though the backend hasn't enabled CORS yet. Browser-side calls from the
- * real screens will need `app.enableCors()` on the backend first.
+ * Signed in, `/` means `/orgs`; signed out, it means `/login` - which is also
+ * where the product is described and where signup is linked from, so there is no
+ * third page for this route to be. The choice is made in the browser, because
+ * that is the only place the session exists (see `use-entry-redirect.ts`).
  *
- * Replace this once the auth screens exist — it is scaffolding, not a screen.
+ * Nothing is drawn in the meantime *on purpose*. A spinner or a wordmark on a
+ * route that exists for a few dozen milliseconds is a flash of content, and it
+ * would be the first thing anyone sees of the app.
+ *
+ * The previous occupant of this file was the skeleton's backend health check.
+ * That is what `npm run dev` plus the backend's own `/health` is for; it stopped
+ * being a page the moment the app had real screens.
  */
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api/v1";
-
-type HealthState =
-  | { ok: true; payload: string }
-  | { ok: false; detail: string };
-
-async function checkHealth(): Promise<HealthState> {
-  try {
-    const response = await fetch(`${API_BASE_URL}/health`, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(3000),
-    });
-    const body = await response.text();
-
-    if (!response.ok) {
-      return { ok: false, detail: `HTTP ${response.status} — ${body.slice(0, 200)}` };
-    }
-    return { ok: true, payload: body };
-  } catch (error) {
-    return {
-      ok: false,
-      detail: error instanceof Error ? error.message : "Unknown error",
-    };
-  }
-}
-
-export default async function Home() {
-  const health = await checkHealth();
-
+export default function RootPage() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-8 px-6 py-16">
-      <div>
-        <h1 className="text-3xl font-semibold tracking-tight">Sift</h1>
-        <p className="mt-2 text-sm text-black/60 dark:text-white/60">
-          Frontend skeleton. No screens are built yet — see CLAUDE.md for what
-          unlocks next.
-        </p>
-      </div>
+    <>
+      <EntryRedirect />
 
-      <section
-        className="rounded-lg border border-black/10 p-4 dark:border-white/15"
-        aria-live="polite"
-      >
-        <div className="flex items-center gap-2">
-          <span
-            aria-hidden
-            className={`size-2 rounded-full ${health.ok ? "bg-green-500" : "bg-red-500"}`}
-          />
-          <h2 className="text-sm font-medium">
-            Backend {health.ok ? "reachable" : "unreachable"}
-          </h2>
-        </div>
-
-        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-          <dt className="text-black/50 dark:text-white/50">Endpoint</dt>
-          <dd className="font-mono text-xs break-all">{API_BASE_URL}/health</dd>
-
-          <dt className="text-black/50 dark:text-white/50">Response</dt>
-          <dd className="font-mono text-xs break-all">
-            {health.ok ? health.payload : health.detail}
-          </dd>
-        </dl>
-
-        {!health.ok && (
-          <p className="mt-3 text-xs text-black/60 dark:text-white/60">
-            Start the backend with <code className="font-mono">npm run start:dev</code>{" "}
-            in the sibling <code className="font-mono">backend/</code> repo.
+      {/*
+        Every route in this app needs JavaScript, but this is the only one that
+        renders literally nothing without it - the URL someone types, dead. Two
+        real links cost nothing and keep the front door open.
+      */}
+      <noscript>
+        <div className="mx-auto max-w-md px-6 py-16">
+          <h1 className="text-title-2 text-foreground">Sift</h1>
+          <p className="mt-2 text-muted-foreground">
+            Sift needs JavaScript to run.{" "}
+            <a href="/login" className="text-primary hover:underline">
+              Sign in
+            </a>{" "}
+            or{" "}
+            <a href="/signup" className="text-primary hover:underline">
+              create an account
+            </a>
+            .
           </p>
-        )}
-      </section>
-    </main>
+        </div>
+      </noscript>
+    </>
   );
 }

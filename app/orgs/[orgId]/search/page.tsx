@@ -13,7 +13,7 @@ export const metadata: Metadata = {
  *
  * The `Suspense` boundary is required rather than decorative: the screen reads
  * the query out of `useSearchParams`, and Next refuses to prerender a page that
- * does so without one — search params aren't known until the request arrives.
+ * does so without one - search params aren't known until the request arrives.
  * Putting it here keeps the shell and heading static.
  */
 export default async function SearchPage({

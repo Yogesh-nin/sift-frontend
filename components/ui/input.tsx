@@ -7,7 +7,7 @@ export interface InputProps extends React.ComponentProps<"input"> {
 }
 
 /**
- * Bare input. It knows nothing about labels, errors, or hints — `Field` composes
+ * Bare input. It knows nothing about labels, errors, or hints - `Field` composes
  * those around it and owns the id/aria wiring.
  */
 export function Input({ className, invalid, type = "text", ...props }: InputProps) {

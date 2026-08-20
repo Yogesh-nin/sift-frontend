@@ -18,7 +18,7 @@ export interface PasswordFieldProps
 /**
  * Password input with a reveal toggle.
  *
- * The visible/hidden flag is local view state, not business logic — nothing
+ * The visible/hidden flag is local view state, not business logic - nothing
  * outside this component can observe or act on it, which is why it lives here
  * rather than in a hook.
  *

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * `POST /orgs` — an *additional* organization for an existing user. Founding the
+ * `POST /orgs` - an *additional* organization for an existing user. Founding the
  * first one happens at signup; naming it happens at `/welcome`.
  *
  * No `orgId` in the shell: there isn't one until this form succeeds.

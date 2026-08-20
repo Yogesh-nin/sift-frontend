@@ -7,7 +7,7 @@ import { BrandPanel } from "./brand-panel";
  * on the right. Below `lg` the left column is dropped entirely and the wordmark
  * moves inline above the form, so a phone shows the form and nothing else.
  *
- * Pure layout — it takes children and renders them. No screen-specific knowledge
+ * Pure layout - it takes children and renders them. No screen-specific knowledge
  * lives here, which is why login, signup, and the OAuth callback can all use it.
  */
 export function AuthShell({ children }: { children: React.ReactNode }) {
@@ -30,7 +30,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
 /**
  * The title and supporting line above a form.
  *
- * `<h1>` because each auth route is its own page and needs exactly one — the
+ * `<h1>` because each auth route is its own page and needs exactly one - the
  * brand panel's heading is an `<h2>`, so the document outline stays in order.
  */
 export function AuthHeading({

@@ -35,7 +35,7 @@ export function DocumentRow({
 }) {
   const prefetch = () => onPrefetch(document.id);
 
-  // Who touched it last, and when — one line, not two, and it says which it is.
+  // Who touched it last, and when - one line, not two, and it says which it is.
   // `updatedBy` is null until someone edits, which is why this isn't just
   // "updated by <createdBy>".
   const editor = document.updatedBy;
@@ -51,7 +51,7 @@ export function DocumentRow({
         onFocus={prefetch}
         aria-current={selected ? "page" : undefined}
         className={cn(
-          "relative block rounded-md px-2.5 py-2 transition-colors",
+          "relative block rounded-md px-3 py-3 transition-colors",
           selected
             ? "bg-primary-subtle"
             : "hover:bg-muted",
@@ -60,7 +60,7 @@ export function DocumentRow({
         {selected ? (
           <span
             aria-hidden
-            className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-primary"
+            className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary"
           />
         ) : null}
 
@@ -80,7 +80,7 @@ export function DocumentRow({
         </span>
 
         <span
-          className="mt-0.5 block truncate text-caption text-muted-foreground"
+          className="mt-1 block truncate text-caption text-muted-foreground"
           title={absoluteTime(stamp)}
         >
           {verb} by {person.name ?? person.email} · {relativeTime(stamp)}

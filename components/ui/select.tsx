@@ -11,7 +11,7 @@ export interface SelectProps extends React.ComponentProps<"select"> {
  * A native `<select>`, styled to match `Input`.
  *
  * Native on purpose. A custom listbox would have to re-implement keyboard
- * navigation, type-ahead, and the platform's own picker on touch devices — for a
+ * navigation, type-ahead, and the platform's own picker on touch devices - for a
  * control that here chooses between two roles. The one thing native styling
  * can't do is the chevron, so that is drawn over the top with the pointer
  * events passed through.

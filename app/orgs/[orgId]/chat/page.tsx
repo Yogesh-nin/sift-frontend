@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * `/orgs/[orgId]/chat` — the empty question box.
+ * `/orgs/[orgId]/chat` - the empty question box.
  *
  * No session exists yet, and none is created until a question is asked. See
  * `NewChatScreen` for why that ordering is deliberate rather than incidental.

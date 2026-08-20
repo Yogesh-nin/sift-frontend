@@ -25,8 +25,8 @@ const eslintConfig = defineConfig([
    *
    * Document content is unsanitized markdown written by one member of an
    * organization and rendered in another member's browser. `components/documents/
-   * markdown.tsx` is safe *by construction* — react-markdown builds an element
-   * tree and never an HTML string — and both of these would quietly undo that:
+   * markdown.tsx` is safe *by construction* - react-markdown builds an element
+   * tree and never an HTML string - and both of these would quietly undo that:
    *
    *   rehype-raw                exists to re-enable raw HTML in markdown. There
    *                             is no configuration of it that is safe here.

@@ -9,7 +9,7 @@ import type { Citation } from "@/lib/api-types";
  *
  * The backend is explicit that retrieval returning passages does not mean they
  * were relevant, and that an answer arriving with citations does not by itself
- * prove the model used them well — there is no similarity threshold anywhere in
+ * prove the model used them well - there is no similarity threshold anywhere in
  * the pipeline, because the measured numbers do not support one. A correctly
  * *refused* question scored 0.6190 while a question answered correctly and in
  * full had a top hit of 0.5732. So the only party that can judge whether the
@@ -20,8 +20,8 @@ import type { Citation } from "@/lib/api-types";
  * ## What is deliberately not rendered
  *
  * **The score.** Same rule as the search results: the numbers interleave across
- * queries, so any rendering of them — a percentage, a bar, a "strong match" chip
- * — attaches a confidence the value does not carry.
+ * queries, so any rendering of them - a percentage, a bar, a "strong match" chip
+ * - attaches a confidence the value does not carry.
  *
  * **The chunk text.** The passage is what the *model* read; the document is what
  * a person should read. Pasting the raw chunk here, breadcrumb prefix and all,
@@ -70,7 +70,7 @@ export function Citations({
               />
               <span className="min-w-0 truncate group-hover:text-foreground group-hover:underline">
                 {/* The title as it was when the answer was generated. It may
-                    have been renamed since — and the document may have been
+                    have been renamed since - and the document may have been
                     deleted, in which case this link 404s. Both are properties
                     of a snapshot, and a snapshot is the right thing to keep: it
                     records what the answer was actually based on. */}

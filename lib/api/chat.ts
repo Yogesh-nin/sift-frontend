@@ -20,14 +20,14 @@ import type {
  * inherits search's exposure exactly.
  *
  * **The failure that is specific to this feature is 404.** A session belongs to
- * *one user*, not to the organization — a colleague's session id answers 404 even
+ * *one user*, not to the organization - a colleague's session id answers 404 even
  * though they are in the same org, deliberately, because a 403 would confirm the
  * session exists and let someone enumerate their colleagues' conversations. So a
  * 404 here is never "wrong org" and must never be dressed up as one; it means the
  * conversation is gone, or was never yours.
  */
 
-/** `GET /orgs/:orgId/chat/sessions` — your sessions in this org, most recent activity first. */
+/** `GET /orgs/:orgId/chat/sessions` - your sessions in this org, most recent activity first. */
 export function listChatSessions(
   orgId: string,
   { limit, cursor }: ListChatSessionsParams = {},
@@ -43,7 +43,7 @@ export function listChatSessions(
 }
 
 /**
- * `GET /orgs/:orgId/chat/sessions/:sessionId` — the session and its full transcript.
+ * `GET /orgs/:orgId/chat/sessions/:sessionId` - the session and its full transcript.
  *
  * Not paginated, and it does not need to be: the backend caps a session at 200
  * turns, which bounds this response by construction.
@@ -58,7 +58,7 @@ export function getChatSession(
 }
 
 /**
- * `POST /orgs/:orgId/chat/sessions` — starts an empty session.
+ * `POST /orgs/:orgId/chat/sessions` - starts an empty session.
  *
  * Called with no title on purpose: the backend derives one from the first
  * question, and asking someone to name a conversation that does not exist yet is
@@ -71,7 +71,7 @@ export function createChatSession(
   return api.post<ChatSession>(`/orgs/${orgId}/chat/sessions`, payload);
 }
 
-/** `PATCH /orgs/:orgId/chat/sessions/:sessionId` — returns the session *with* its transcript. */
+/** `PATCH /orgs/:orgId/chat/sessions/:sessionId` - returns the session *with* its transcript. */
 export function renameChatSession(
   orgId: string,
   sessionId: string,
@@ -83,7 +83,7 @@ export function renameChatSession(
   );
 }
 
-/** `DELETE /orgs/:orgId/chat/sessions/:sessionId` — messages cascade. Permanent, and there is no restore. */
+/** `DELETE /orgs/:orgId/chat/sessions/:sessionId` - messages cascade. Permanent, and there is no restore. */
 export function deleteChatSession(
   orgId: string,
   sessionId: string,
@@ -98,7 +98,7 @@ export function deleteChatSession(
  * reach the server": the question *was* asked, the model *was* running, and the
  * backend treats the dropped socket as an abandoned turn and persists nothing.
  * Telling someone they are offline when they watched half an answer arrive would
- * be both wrong and unhelpful — the useful sentence is "ask again".
+ * be both wrong and unhelpful - the useful sentence is "ask again".
  */
 export class ChatStreamInterrupted extends ApiError {
   constructor() {
@@ -108,21 +108,21 @@ export class ChatStreamInterrupted extends ApiError {
 }
 
 export interface AskOptions {
-  /** Called for each text delta, in order. Append — never replace. */
+  /** Called for each text delta, in order. Append - never replace. */
   onDelta: (text: string) => void;
   /** Hangs up. The backend stops generating and records nothing. */
   signal?: AbortSignal;
 }
 
 /**
- * `POST /orgs/:orgId/chat/sessions/:sessionId/messages` — ask, and stream the answer.
+ * `POST /orgs/:orgId/chat/sessions/:sessionId/messages` - ask, and stream the answer.
  *
  * ## The one thing to understand about this call
  *
  * **It has two error channels, and which one a failure uses depends only on
  * whether the response headers had been sent yet.** Everything the backend can
- * check cheaply — that the session is yours, that the session is not at its turn
- * cap, that you are inside the rate limit, that the question is a question — is
+ * check cheaply - that the session is yours, that the session is not at its turn
+ * cap, that you are inside the rate limit, that the question is a question - is
  * checked before the first byte, so those arrive as ordinary JSON with a real
  * status code and become an `ApiError` from `apiStream`. Once the model starts
  * producing tokens the status line is spent: the response already said `200`, so
@@ -131,7 +131,7 @@ export interface AskOptions {
  *
  * Both are re-raised here as one `ApiError` with the real status, so callers see
  * a single failure mode and `lib/chat-errors.ts` needs only one mapping. What the
- * caller must not do is assume a 200 means success — a stream can carry a 503.
+ * caller must not do is assume a 200 means success - a stream can carry a 503.
  *
  * A stream that simply stops, with neither `done` nor `error`, is the third case:
  * `ChatStreamInterrupted`.
@@ -157,7 +157,7 @@ export async function askQuestion(
       case "delta": {
         const { text } = parseFrameData<{ text: string }>(frame.data);
         // A delta is JSON rather than raw text so that a newline inside an
-        // answer — which markdown produces constantly — can't be read as a
+        // answer - which markdown produces constantly - can't be read as a
         // frame boundary.
         if (typeof text === "string") onDelta(text);
         break;

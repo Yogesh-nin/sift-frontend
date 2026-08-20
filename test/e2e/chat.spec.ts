@@ -21,7 +21,7 @@ import {
  * The chat screens.
  *
  * UI-level against mocked responses, like the rest of this suite. The backend
- * repo proves the pipeline — retrieval, grounding, refusal, tenant isolation —
+ * repo proves the pipeline - retrieval, grounding, refusal, tenant isolation -
  * and none of that is provable from here. What *is* provable from here is what
  * the interface claims on the backend's behalf, and four of these are claims
  * rather than test names:
@@ -34,7 +34,7 @@ import {
  *     transaction after the stream ends, so a failed turn leaves the conversation
  *     untouched. Without that sentence, asking again looks risky.
  *   - **a 404 must not bounce to /orgs.** Sessions are private to their creator,
- *     so a colleague's session id answers 404 — that is a fact about one
+ *     so a colleague's session id answers 404 - that is a fact about one
  *     conversation, not about membership, and the global redirect would eject a
  *     member from an org they belong to.
  *   - **the similarity score must not reach the screen**, for the reason the
@@ -83,7 +83,7 @@ test.describe("chat", () => {
     await page.getByLabel("Your question").fill("What about parental leave?");
     await page.getByRole("button", { name: "Send question" }).click();
 
-    // The question appears before any answer does — it is rendered from local
+    // The question appears before any answer does - it is rendered from local
     // state, since the backend persists nothing until the turn completes.
     await expect(
       page.getByText("What about parental leave?"),
@@ -141,7 +141,7 @@ test.describe("chat", () => {
     await signedIn(page);
     await mockChatSessions(page);
     await mockChatSession(page, chatSessionDetail({ turnCount: 0 }));
-    // A 200 whose stream turns into a 503 — the case a status code cannot
+    // A 200 whose stream turns into a 503 - the case a status code cannot
     // express, because the headers were flushed before the model failed.
     await mockAsk(page, [
       { event: "delta", data: { text: "Staff expecting a child" } },
@@ -221,7 +221,7 @@ test.describe("chat", () => {
     });
     await mockChatSession(page, chatSessionDetail({ title: null, turnCount: 0 }));
     // The deltas concatenate to exactly the `done` payload's `content`, as the
-    // real endpoint's do — a fixture where they differ would be testing a
+    // real endpoint's do - a fixture where they differ would be testing a
     // stream the backend cannot produce, and the screen would appear to swap
     // the answer out at the end.
     await mockAsk(page, [
@@ -240,7 +240,7 @@ test.describe("chat", () => {
     await expect(
       page.getByText("may take up to 26 weeks at full pay"),
     ).toBeVisible();
-    // The title the backend derived from the first question, in the sidebar —
+    // The title the backend derived from the first question, in the sidebar -
     // proof the `done` payload was applied rather than the transcript refetched.
     await expect(
       page.getByRole("heading", { name: "Parental leave" }),
@@ -281,7 +281,7 @@ test.describe("chat", () => {
     await page.getByRole("button", { name: "Conversation actions" }).click();
     await page.getByRole("menuitem", { name: "Delete" }).click();
 
-    // The transcript is unrecoverable, so it is confirmed — and the confirmation
+    // The transcript is unrecoverable, so it is confirmed - and the confirmation
     // says the documents are untouched, which is the thing someone is afraid of.
     await expect(
       page.getByRole("alertdialog").getByText("Your documents are untouched", {

@@ -523,6 +523,40 @@ Other rules:
   capability, so allowing it to mint owners would be privilege escalation.
 - Inviting someone who is already a member returns `409`.
 - Invitations are single-use; accepting consumes the token in the same transaction.
+- An OWNER or ADMIN can **withdraw** a pending invitation
+  (`DELETE /orgs/:orgId/invitations/:invitationId`), which kills the mailed link immediately.
+  An invitation that was already accepted cannot be withdrawn — it is spent, and what it
+  produced is a membership. Trying is a `404` rather than a silent success, so nobody
+  mistakes it for having revoked someone's access.
+- `GET /orgs/:orgId/invitations` shows outstanding invitations, including lapsed ones flagged
+  `expired: true` — for an admin, "invited weeks ago and it timed out" is the row that needs
+  re-sending, so hiding it would make it look like nobody was ever invited.
+
+---
+
+## How a membership ends
+
+`DELETE /orgs/:orgId/members/:membershipId` (OWNER or ADMIN). An ADMIN cannot remove an OWNER,
+and the last remaining OWNER cannot be removed at all.
+
+**Access ends on the very next request** — no waiting out a token lifetime. This is the payoff of
+the one idea at the top of this document: the token carries no org context, so
+`OrgMembershipGuard` re-reads the membership row every time, and deleting that row *is* the
+revocation. Nothing has to be hunted down or expired.
+
+What happens to their data, and why:
+
+| Data | Outcome |
+|---|---|
+| Documents they wrote | **Kept.** Org knowledge that happened to be typed by them — the database enforces this with `ON DELETE RESTRICT` on the author column |
+| Chat sessions and messages **in that org** | **Deleted.** Private to their creator, and no admin can read them, so after removal these rows have no possible reader |
+| Pending invitations they sent to that org | **Withdrawn.** An invitation is a standing grant of access and should not outlive the authority that issued it |
+| Their account, refresh tokens, and other orgs | **Untouched.** Removal is org-scoped, not a sign-out — they stay signed in everywhere else |
+
+It is all one transaction, so a removal that fails its checks (the last-owner rule, say) deletes
+nothing. The response reports `{ chatSessionsDeleted, invitationsRevoked }`.
+
+Deleting the **whole organization** is OWNER-only and cascades everything belonging to it.
 
 ---
 
@@ -531,8 +565,13 @@ Other rules:
 | Role | Can do |
 |---|---|
 | **OWNER** | Everything, including changing roles and deleting the organization |
-| **ADMIN** | Manage members and invitations; create/edit/delete documents |
-| **MEMBER** | Read documents, use search and chat; cannot edit documents |
+| **ADMIN** | Manage members and invitations; create documents, and edit/delete *any* of them |
+| **MEMBER** | Read documents, use search and chat, create documents, and edit/delete **the ones they wrote** |
+
+The MEMBER rule was settled in M2 ([D-49](decisions.md)), replacing a planning-stage placeholder of
+"members read-only" — a knowledge base only admins can add to doesn't accumulate any knowledge. The
+"author or admin" test can't be a role check, because it depends on who wrote the row; it lives in
+`src/documents/document-permissions.ts`.
 
 Two guardrails:
 

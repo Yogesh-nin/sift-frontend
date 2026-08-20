@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  * the description is announced on open. All things worth not reimplementing.
  *
  * Reserve it for genuinely irreversible actions. A confirm on something recoverable
- * (revoking one device — you just log in again) trains people to click through.
+ * (revoking one device - you just log in again) trains people to click through.
  */
 export interface AlertDialogProps {
   open: boolean;
@@ -30,7 +30,7 @@ export interface AlertDialogProps {
    *
    * This exists because a dialog that stays open after a failure has to explain
    * itself *here*. The overlay covers the page, so an error rendered by the
-   * calling screen is behind it — the user sees a re-enabled destructive button
+   * calling screen is behind it - the user sees a re-enabled destructive button
    * and no reason, which reads as "nothing happened, click it again".
    */
   error?: React.ReactNode;
@@ -66,7 +66,7 @@ export function AlertDialog({
           </AlertDialogPrimitive.Description>
 
           {error ? (
-            // `alert` so it is announced the moment it appears — the dialog's own
+            // `alert` so it is announced the moment it appears - the dialog's own
             // description was announced on open and will not be read again.
             <div
               role="alert"

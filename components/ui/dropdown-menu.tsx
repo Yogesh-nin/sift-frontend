@@ -6,7 +6,7 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Menu primitives over Radix — focus trapping, roving tabindex, type-ahead, and
+ * Menu primitives over Radix - focus trapping, roving tabindex, type-ahead, and
  * `aria-expanded` on the trigger, none of which are worth rewriting.
  *
  * A *menu*, not a listbox: used for the org switcher and the account menu, where
@@ -50,7 +50,7 @@ export function DropdownMenuItem({
       className={cn(
         "flex cursor-pointer select-none items-center gap-2 rounded-md px-2.5 py-2 text-sm text-foreground outline-none",
         // Radix drives highlight with `data-highlighted`, which follows both the
-        // pointer and the keyboard — a `:hover` rule alone would leave keyboard
+        // pointer and the keyboard - a `:hover` rule alone would leave keyboard
         // users with no visible position in the menu.
         "data-highlighted:bg-muted",
         "data-disabled:pointer-events-none data-disabled:opacity-60",

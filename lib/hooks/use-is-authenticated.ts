@@ -17,8 +17,8 @@ function serverSnapshot(): boolean {
  * React re-renders once on the client with the real answer instead of warning
  * about a mismatch.
  *
- * The subscription is `onTokenChange`, so signing out — including from another
- * tab — updates every screen watching this rather than leaving a stale shell.
+ * The subscription is `onTokenChange`, so signing out - including from another
+ * tab - updates every screen watching this rather than leaving a stale shell.
  *
  * Like everything token-side, this is a convenience for choosing what to draw.
  * Whether the session is actually *valid* is the backend's answer, given on the

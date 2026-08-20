@@ -13,7 +13,7 @@ import type { ChatAnswer, ChatSessionDetail } from "@/lib/api-types";
  * The turn in flight: one question, and the answer assembling itself.
  *
  * This is *not* server state and is deliberately not in the query cache. It is a
- * question that has been asked and an answer that does not exist yet — the
+ * question that has been asked and an answer that does not exist yet - the
  * backend persists neither until the stream completes, in one transaction, on
  * purpose (a question stored without its answer would be a hole in the transcript
  * that every later turn replays as history). So while it is streaming, this
@@ -50,7 +50,7 @@ export interface ChatTurnModel {
  * It is mounted by the chat *layout*, so it survives the navigation from
  * `/chat` to `/chat/[sessionId]`. That is load-bearing rather than tidy. A first
  * question has to create a session before it can be asked, which means the user
- * types on one route and the answer belongs to another — and if this state lived
+ * types on one route and the answer belongs to another - and if this state lived
  * in the page, the push would unmount the component mid-stream, abort the fetch,
  * and the backend would discard a turn it was already generating and being paid
  * for. Hosting it in the layout means the navigation happens *underneath* an
@@ -65,7 +65,7 @@ export interface ChatTurnModel {
  *
  * `busy` is global, not per-session, and that is a product decision as much as a
  * technical one. The ask endpoint allows 10 questions a minute because each one
- * is an embedding call plus a generation call — the most expensive request this
+ * is an embedding call plus a generation call - the most expensive request this
  * API serves. Two answers racing into two transcripts is also not something
  * anybody is reading.
  *
@@ -120,7 +120,7 @@ export function useChatTurnState(orgId: string): ChatTurnModel {
     },
 
     onError: (error) => {
-      // An abort is this app hanging up — on unmount, or on a deliberate stop.
+      // An abort is this app hanging up - on unmount, or on a deliberate stop.
       // There is nothing to report and nothing was saved.
       if (isAbortError(error)) {
         setTurn(null);
@@ -140,7 +140,7 @@ export function useChatTurnState(orgId: string): ChatTurnModel {
 
   // Leaving chat entirely: hang up, so the backend stops generating instead of
   // streaming into a socket nobody is holding. It records nothing for an
-  // abandoned turn, which is the behaviour we want — an answer nobody will read
+  // abandoned turn, which is the behaviour we want - an answer nobody will read
   // should not cost tokens or land in a transcript.
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -181,8 +181,8 @@ export function useChatTurnState(orgId: string): ChatTurnModel {
  * `use-document-mutations.ts`, and it holds for the same reason: **the `done`
  * event invents nothing.** Both message ids, the answer text and the citations
  * are server-assigned and already committed by the time it arrives, so writing
- * them into the cache is recording a fact, not predicting one. The alternative —
- * invalidating and refetching — would throw away an answer already in hand and
+ * them into the cache is recording a fact, not predicting one. The alternative -
+ * invalidating and refetching - would throw away an answer already in hand and
  * make the user watch it arrive twice.
  *
  * The one locally-supplied field is `createdAt`, because `ChatAnswerDto` does not
@@ -193,13 +193,13 @@ export function useChatTurnState(orgId: string): ChatTurnModel {
  * ## The read that has to be got out of the way first
  *
  * A transcript fetch issued *before* this turn was committed would answer without
- * it — the backend writes both messages only once the stream ends. If such a read
+ * it - the backend writes both messages only once the stream ends. If such a read
  * were still in flight, its response would land on top of the patch below and
  * quietly delete the answer from the screen, seconds after the user watched it
  * arrive. So any in-flight read is cancelled, and if there is no cached
  * transcript to patch at all, the entry is invalidated instead: refetching now is
  * safe, because now the server has the turn. Constructing a one-turn conversation
- * out of thin air is the option not taken — it would hide every earlier turn.
+ * out of thin air is the option not taken - it would hide every earlier turn.
  */
 function applyCompletedTurn(
   queryClient: QueryClient,
@@ -228,7 +228,7 @@ function applyCompletedTurn(
         ? {
             ...current,
             // Present only on the first turn, when the backend derived a title
-            // from the question — which is exactly when the sidebar is showing
+            // from the question - which is exactly when the sidebar is showing
             // "New conversation" and wants replacing.
             title: answer.title ?? current.title,
             turnCount: current.turnCount + 1,

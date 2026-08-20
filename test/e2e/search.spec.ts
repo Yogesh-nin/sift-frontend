@@ -17,7 +17,7 @@ import {
 /**
  * The search screen.
  *
- * UI-level against mocked responses, like the rest of this suite — the backend
+ * UI-level against mocked responses, like the rest of this suite - the backend
  * repo proves the API contract, including the tenant isolation that matters most,
  * and the cases worth testing here are about what the *interface* claims.
  *
@@ -32,8 +32,8 @@ import {
  *     30/minute limit, and a prefix of a question doesn't embed to anything
  *     meaningful. The screen submits.
  *   - **the similarity score must not reach the screen.** It carries no absolute
- *     meaning — the backend measured a correct hit below an incorrect one from a
- *     different query — so rendering it as a confidence would invent information.
+ *     meaning - the backend measured a correct hit below an incorrect one from a
+ *     different query - so rendering it as a confidence would invent information.
  */
 
 async function signedIn(page: Page) {
@@ -66,7 +66,7 @@ test.describe("searching", () => {
     await signedIn(page);
     await mockSearch(page, []);
     // The documents screen is only the starting point, but it fetches its own
-    // list on arrival — unmocked, that 401s and bounces the session to /login.
+    // list on arrival - unmocked, that 401s and bounces the session to /login.
     await mockDocumentList(page, pageOf([]));
     await page.goto(`/orgs/${ORG_ID}/documents`);
 
@@ -166,7 +166,7 @@ test.describe("searching", () => {
     ]);
     await page.goto(`${searchUrl}?q=parental+leave`);
 
-    // Shown rather than hidden — with the caveat attached, because the passage is
+    // Shown rather than hidden - with the caveat attached, because the passage is
     // the previous wording.
     await expect(page.getByText("May be out of date")).toBeVisible();
     await expect(page.getByText("Employee Handbook › Leave")).toBeVisible();

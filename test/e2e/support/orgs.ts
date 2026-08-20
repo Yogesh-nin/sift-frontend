@@ -6,7 +6,7 @@ import { CURRENT_USER, MY_ORGS, ORG_ID, ORG_NAME } from "./auth";
  *
  * Two matching rules bite repeatedly here and are worth stating once:
  *
- * 1. `**​/api/v1/orgs` matches the list endpoint and *not* `/orgs/<id>/members` —
+ * 1. `**​/api/v1/orgs` matches the list endpoint and *not* `/orgs/<id>/members` -
  *    `**​/api/v1/orgs/**` is the opposite. They are always separate routes.
  * 2. Playwright tries handlers in **reverse** registration order, so a spec that
  *    needs a narrower answer registers it *after* the general one.
@@ -44,10 +44,18 @@ export const MEMBERS = [
 ];
 
 export const INVITATION_TOKEN = "a".repeat(64);
+export const INVITATION_ID = "invitation-1";
 
+/**
+ * The `POST /orgs/:orgId/invitations` response - the raw row.
+ *
+ * Deliberately *not* the same shape as `orgInvitationFixture`. The list endpoint
+ * has its own `select` (expanded `invitedBy`, computed `expired`, no `orgId`),
+ * and using one fixture for both would let a shape mismatch pass unnoticed.
+ */
 export function invitationFixture(overrides: Record<string, unknown> = {}) {
   return {
-    id: "invitation-1",
+    id: INVITATION_ID,
     orgId: ORG_ID,
     email: "carol@example.com",
     role: "MEMBER",
@@ -60,7 +68,24 @@ export function invitationFixture(overrides: Record<string, unknown> = {}) {
   };
 }
 
-/** One invitation addressed to the signed-in user — note: no token, by design. */
+/** One row of `GET /orgs/:orgId/invitations` - the org-side list. */
+export function orgInvitationFixture(overrides: Record<string, unknown> = {}) {
+  return {
+    id: INVITATION_ID,
+    email: "carol@example.com",
+    role: "MEMBER",
+    token: INVITATION_TOKEN,
+    createdAt: new Date().toISOString(),
+    expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+    invitedBy: { id: CURRENT_USER.id, email: CURRENT_USER.email, name: "Alice" },
+    // Server-computed, so a spec sets it directly rather than back-dating
+    // `expiresAt` and hoping the client agrees about "now".
+    expired: false,
+    ...overrides,
+  };
+}
+
+/** One invitation addressed to the signed-in user - note: no token, by design. */
 export function pendingInvitationFixture(overrides: Record<string, unknown> = {}) {
   return {
     id: "invitation-9",

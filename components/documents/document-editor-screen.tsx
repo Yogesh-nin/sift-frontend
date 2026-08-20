@@ -23,11 +23,11 @@ import { ConflictNotice } from "./conflict-notice";
 import { Markdown } from "./markdown";
 
 /**
- * The create and edit screens. View only — `useDocumentEditor` holds everything.
+ * The create and edit screens. View only - `useDocumentEditor` holds everything.
  *
  * One component for both because they differ only in their heading, their button
- * label, and whether a conflict is possible. Everything genuinely hard here —
- * dirty tracking, draft persistence, the conflict flow — is shared.
+ * label, and whether a conflict is possible. Everything genuinely hard here -
+ * dirty tracking, draft persistence, the conflict flow - is shared.
  *
  * Save and Cancel live in the pinned command bar rather than at the bottom of
  * the form. On a 100,000-character document a footer button is a very long way
@@ -171,7 +171,7 @@ export function DocumentEditorScreen({
                       </p>
                     ) : (
                       /* Same renderer the read screen uses, so what you see here
-                         is exactly what everyone else will see — including the
+                         is exactly what everyone else will see - including the
                          fact that raw HTML stays inert. */
                       <Markdown>{model.values.content}</Markdown>
                     )}
@@ -264,7 +264,7 @@ function CharacterCount({ length, max }: { length: number; max: number }) {
 /**
  * Offered when a draft from an interrupted session is found.
  *
- * `stale` means the document moved on underneath the draft — restoring is still
+ * `stale` means the document moved on underneath the draft - restoring is still
  * allowed, but it is an overwrite rather than a resume, and saying so is the
  * difference between an informed choice and a surprise 409.
  */
@@ -285,7 +285,7 @@ function DraftNotice({
         Started {savedAt ? relativeTime(savedAt) : "earlier"} in this tab and
         never saved.
         {stale
-          ? " The document has changed since — restoring will replace what's there now."
+          ? " The document has changed since - restoring will replace what's there now."
           : ""}
       </span>
       <span className="mt-3 flex gap-2">
@@ -304,14 +304,14 @@ function DraftNotice({
  * The edit route's entry point: load the document, then hand it to the editor.
  *
  * Separate from `DocumentEditorScreen` so that component never has to render a
- * loading state for a document it may not have — and, more importantly, so the
+ * loading state for a document it may not have - and, more importantly, so the
  * editor is only ever mounted with a real `version` in hand. Mounting it against
  * `undefined` and filling the version in later is how you get a save built from a
  * version the user never actually read.
  *
  * The 403 case is handled here rather than in the hook: `canMutateDocument` hides
  * the Edit button, so arriving here without permission means a typed URL or a
- * role that changed. The backend refuses the PATCH either way — this just says so
+ * role that changed. The backend refuses the PATCH either way - this just says so
  * before the person writes anything.
  */
 export function EditDocumentScreen({
@@ -336,7 +336,7 @@ export function EditDocumentScreen({
     );
   }
 
-  // `isPlaceholderData` means this is the list's summary with an empty body —
+  // `isPlaceholderData` means this is the list's summary with an empty body -
   // opening the editor on it would show a blank document and save that blankness
   // over the real content.
   if (!query.data || query.isPlaceholderData) {

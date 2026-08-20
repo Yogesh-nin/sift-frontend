@@ -15,13 +15,13 @@ import { cn } from "@/lib/utils";
 import { useOrgMembership } from "@/lib/hooks/use-org-membership";
 
 /**
- * The left rail — the app's primary navigation.
+ * The left rail - the app's primary navigation.
  *
  * Icon over label, stacked vertically, with the active item marked by a filled
  * pill *and* a brand bar on the leading edge. Both, not one: the bar alone is a
  * 3px colour cue, and colour is never allowed to be the sole carrier of state.
  *
- * Only sections that exist are listed — no greyed-out item ever stands in for
+ * Only sections that exist are listed - no greyed-out item ever stands in for
  * something unbuilt, because a disabled tab is a promise and this navigation
  * shouldn't make promises on the backend's behalf. Search joined the rail when
  * its endpoint shipped, and Chat when M5 did.
@@ -36,7 +36,7 @@ import { useOrgMembership } from "@/lib/hooks/use-org-membership";
  * a courtesy; the backend still refuses the request if someone types the URL.
  * Documents deliberately has no such gate: every member may read and write them.
  *
- * On narrow viewports the rail becomes a horizontal strip along the bottom —
+ * On narrow viewports the rail becomes a horizontal strip along the bottom -
  * the standard answer for this form, and the reason it is `flex-row` there: a
  * 68px column costs a fifth of a phone's width to navigation that is used once
  * per visit.
@@ -119,7 +119,7 @@ export function OrgRail({ orgId }: { orgId: string }) {
             <Icon
               className="size-5"
               // Fluent fills the active glyph and outlines the rest. lucide has no
-              // filled pair, so weight carries it instead — still a non-colour cue.
+              // filled pair, so weight carries it instead - still a non-colour cue.
               strokeWidth={active ? 2.4 : 1.75}
               aria-hidden
             />

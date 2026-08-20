@@ -18,7 +18,7 @@ import { useInviteMember } from "./use-org-members";
  * Its unusual job: **surface the token it gets back.** No mail provider is wired
  * up, so `POST /orgs/:orgId/invitations` returning the token *is* the delivery
  * mechanism, and the inviter has to send the link by hand. `justInvited` holds
- * the last one so the screen can put it in front of them immediately — the
+ * the last one so the screen can put it in front of them immediately - the
  * pending list below has it too, so a mis-click costs nothing.
  */
 export interface InviteMemberFormModel {

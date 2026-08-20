@@ -7,11 +7,11 @@ import type { PendingInvitation } from "@/lib/api-types";
 import { useCurrentUser } from "./use-current-user";
 
 /**
- * GET /orgs/invitations/mine — invitations waiting for *this* address.
+ * GET /orgs/invitations/mine - invitations waiting for *this* address.
  *
  * Gated on `emailVerified` rather than fired hopefully: the backend answers 403
  * until the address is confirmed, so an ungated query would spend a request to
- * be told something `/auth/me` already said, and — worse — that 403 would trip
+ * be told something `/auth/me` already said, and - worse - that 403 would trip
  * the global "not a member of this org" redirect in `providers.tsx`. Hence both
  * `enabled` and `skipAuthRedirect`.
  *
@@ -40,7 +40,7 @@ export function useMyInvitations() {
 }
 
 /**
- * POST /orgs/invitations/:id/accept — join by id, no token needed.
+ * POST /orgs/invitations/:id/accept - join by id, no token needed.
  *
  * Accepting changes three cached things at once: the membership list inside
  * `/auth/me`, the org list the switcher reads, and this invitation list. All
@@ -59,7 +59,7 @@ export function useAcceptInvitation() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.myInvitations });
     },
     // 403 here means the invitation belongs to another address, or this one
-    // isn't confirmed — both are answers about the invitation, not a sign that
+    // isn't confirmed - both are answers about the invitation, not a sign that
     // the user wandered into an org they don't belong to.
     meta: { skipAuthRedirect: true },
   });

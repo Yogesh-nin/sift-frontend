@@ -1,6 +1,6 @@
 ---
 name: Sift
-description: A Fluent 2 workspace in the Microsoft Teams register — brand top bar, icon rail, standing list pane, dense neutral surfaces.
+description: A Fluent 2 workspace in the Microsoft Teams register - brand top bar, icon rail, standing list pane, dense neutral surfaces.
 colors:
   background: "oklch(0.9702 0 0)"
   foreground: "oklch(0.2686 0 0)"
@@ -161,7 +161,7 @@ carried across rather than approximated.
 
 **Thesis:** a persistent workspace, not a document website. Navigation is a
 standing left rail, the document list is a pane *beside* the content rather than
-a page you leave, and nothing scrolls the window — each region scrolls itself.
+a page you leave, and nothing scrolls the window - each region scrolls itself.
 
 Three properties define the look, and all three are easy to lose:
 
@@ -174,13 +174,13 @@ Three properties define the look, and all three are easy to lose:
    wearing Fluent's colors.
 
 **The accent is teal, not Teams purple.** It occupies Fluent's brand role
-exactly — `primary` is brand80, hover darkens to brand70, pressed to brand60 —
+exactly - `primary` is brand80, hover darkens to brand70, pressed to brand60 -
 so the product sits in Fluent's family without wearing Microsoft's brand color.
 That direction inverts in dark mode, where Fluent lightens instead of darkening.
 
 **Scene.** An engineer at a desk with this open all day beside other tools.
 Light is the base; dark is a full token swap under `prefers-color-scheme`. There
-is no theme toggle and no `data-theme` — no stored preference to hydrate, no
+is no theme toggle and no `data-theme` - no stored preference to hydrate, no
 flash of the wrong theme. Adding one later means a `:root[data-theme="dark"]`
 block in `app/globals.css` repeating the dark values; nothing outside that file
 hardcodes a color, so no component would change.
@@ -193,24 +193,24 @@ clears 3:1, in both presentations.
 Every color is a CSS custom property in `app/globals.css`, exposed to Tailwind
 through `@theme inline`. **No component hardcodes a color.**
 
-- **`background`** — Fluent `neutralBackground3`, the canvas the panes sit on.
-- **`card`** — `neutralBackground1`. Content surfaces, dialogs, inputs, the
+- **`background`** - Fluent `neutralBackground3`, the canvas the panes sit on.
+- **`card`** - `neutralBackground1`. Content surfaces, dialogs, inputs, the
   command bar. This is where reading happens.
-- **`surface-2`** — `neutralBackground2`. The list pane and the rail: one step
+- **`surface-2`** - `neutralBackground2`. The list pane and the rail: one step
   *down* from content, which is what makes the content read as the focus.
-- **`muted`** — hover fill and skeletons. **`muted-foreground`** is secondary
+- **`muted`** - hover fill and skeletons. **`muted-foreground`** is secondary
   text and clears 4.5:1 on both `background` and `card`.
-- **`border`** — `strokeNeutral2`, dividers. Decorative; **does not** reach 3:1.
-- **`control`** — `strokeNeutral1`, control boundaries. Use this, never `border`,
+- **`border`** - `strokeNeutral2`, dividers. Decorative; **does not** reach 3:1.
+- **`control`** - `strokeNeutral1`, control boundaries. Use this, never `border`,
   when an edge is the only thing marking something operable (WCAG 1.4.11).
-- **`primary` / `primary-hover` / `primary-pressed`** — the brand ramp. Fluent
+- **`primary` / `primary-hover` / `primary-pressed`** - the brand ramp. Fluent
   moves *down* the ramp on interaction rather than fading with opacity; an
   opacity hover lets the surface behind bleed through and shifts the hue.
-- **`primary-subtle`** — selected row fill. Never the only marker of selection.
-- **`rail` / `rail-foreground` / `rail-muted`** — the top bar's brand chrome.
+- **`primary-subtle`** - selected row fill. Never the only marker of selection.
+- **`rail` / `rail-foreground` / `rail-muted`** - the top bar's brand chrome.
   Controls sitting on it tint *from it* (`rail-foreground/15`), never from the
   page; a card-colored control up there reads as a hole punched in the header.
-- **`ring`** — focus. Deliberately **neutral, not brand**: a brand ring
+- **`ring`** - focus. Deliberately **neutral, not brand**: a brand ring
   disappears against a brand-filled button, which is the control most likely to
   be focused first.
 
@@ -225,20 +225,20 @@ land on their own platform sans, which is the graceful degradation Fluent
 intends. The stack lives in `--font-sans` / `--font-display`.
 
 `html { font-size: 14px }` is load-bearing. Fluent's base is 14px and that single
-number is most of why this reads as dense — every `rem` inherits it, so no
+number is most of why this reads as dense - every `rem` inherits it, so no
 component has to remember to be small.
 
 The ramp is exposed as utilities matching Fluent's own names: `text-title-1`
 (28px), `text-title-2` (20px), `text-title-3` (16px), `text-body-strong` (14px
 semibold), body (14px, the default), `text-caption` (12px). Display sizes differ
-from body by **weight and size only** — never by family; Segoe UI Variable
+from body by **weight and size only** - never by family; Segoe UI Variable
 switches its own optical size above 18px.
 
 Two literal font sizes are intentional and are the only ones that should exist:
 the rail label (`0.7857rem` / 11px, tighter than caption because it sits under a
 20px icon in a 68px column) and inline code, which is sized in `em` (`0.85em`) so
 it tracks whatever it is embedded in rather than snapping to a fixed step.
-Fenced code uses the `code` token — a step below body, because Geist Mono renders
+Fenced code uses the `code` token - a step below body, because Geist Mono renders
 optically larger than Segoe at the same nominal size.
 
 Prose is held to `68ch` in the document reading pane.
@@ -247,10 +247,10 @@ Prose is held to `68ch` in the document reading pane.
 
 - **Shell** (`components/app/app-shell.tsx`): `h-svh`, `overflow-hidden`. A 48px
   brand top bar, then a row of rail + content. `min-h-0` **and** `min-w-0` on the
-  flex children is what actually permits per-region scrolling — without them a
+  flex children is what actually permits per-region scrolling - without them a
   flex child refuses to shrink below its content and the window scrolls instead.
 - **Top bar:** wordmark, org switcher, account menu. There is deliberately **no
-  global search box**, iconic as that is in this form — search across documents
+  global search box**, iconic as that is in this form - search across documents
   is an M4 endpoint that does not exist, and PRODUCT.md forbids showing an
   unbacked capability. The title filter that does exist lives in the list pane,
   scoped to what it can actually search.
@@ -259,7 +259,7 @@ Prose is held to `68ch` in the document reading pane.
   `flex-col sm:flex-row`.
 - **List pane:** 320px, `surface-2`, its own scroll. It lives in
   `app/orgs/[orgId]/documents/layout.tsx` rather than in a page so it stays
-  mounted across `/documents`, `/documents/[id]` and `/documents/new` — that
+  mounted across `/documents`, `/documents/[id]` and `/documents/new` - that
   persistence is the entire point of the form. Hidden below `md` once a document
   is open.
 - **Content pane:** `card`, its own scroll, with a 44px command bar pinned above
@@ -282,27 +282,27 @@ popovers.
 
 ## Shapes
 
-Fluent radii: `sm` 2px, `md` 4px, `lg` 6px, `xl` 8px. **`md` is the workhorse** —
+Fluent radii: `sm` 2px, `md` 4px, `lg` 6px, `xl` 8px. **`md` is the workhorse** -
 buttons, inputs, list rows, menus. Nothing in this system is pill-shaped except
 the account avatar and the rail's active-state bar.
 
 ## Components
 
-- **`Button`** — sizes are Fluent's: `sm` 24px, `md` 32px (default), `lg` 40px.
+- **`Button`** - sizes are Fluent's: `sm` 24px, `md` 32px (default), `lg` 40px.
   `primary` is the only filled button in a view. Command-bar actions use `ghost`
   plus one `primary`.
-- **`Label`** — plain body text at full foreground contrast, which is Fluent's
+- **`Label`** - plain body text at full foreground contrast, which is Fluent's
   own choice: in a dense form the label sits close enough to its control that
   position already binds them, and dimming it just costs legibility.
 - **`Field`** owns all id/aria wiring via a render-prop. The required asterisk
   sits *outside* `<Label>` so it stays out of the control's accessible name.
-- **`AlertDialog`** — reserve for irreversible actions. It takes an `error` slot,
+- **`AlertDialog`** - reserve for irreversible actions. It takes an `error` slot,
   and errors from the confirmed action **must** go there: the overlay covers the
   pane, so an error rendered by the calling screen is invisible exactly when it
   matters.
-- **`DocumentRow`** — the selected row gets a tinted fill **and** a brand bar on
+- **`DocumentRow`** - the selected row gets a tinted fill **and** a brand bar on
   its leading edge. Both, never one: a fill alone is a color-only cue.
-- **`Markdown`** (`components/documents/markdown.tsx`) — the only place a
+- **`Markdown`** (`components/documents/markdown.tsx`) - the only place a
   document body becomes DOM, and the security boundary of the feature. Read its
   file comment before touching it.
 
@@ -313,7 +313,7 @@ the account avatar and the rail's active-state bar.
 - Keep neutrals at chroma 0.
 - Stack surfaces `background` → `surface-2` → `card` and let the fill carry depth.
 - Move down the brand ramp on hover/press; never fade a fill with opacity.
-- Pair every color state cue with a non-color one — a bar, a weight, an icon.
+- Pair every color state cue with a non-color one - a bar, a weight, an icon.
 - Left-align content against the rail.
 - Put a pane's actions in its command bar, not at the bottom of a long form.
 - Tint controls on the brand top bar from `rail-foreground`, not from the page.
@@ -326,9 +326,9 @@ the account avatar and the rail's active-state bar.
 - Don't scroll the window. Regions scroll; the shell is pinned.
 - Don't centre a capped measure inside a wide pane.
 - Don't add a global search box until there is an endpoint behind it.
-- Don't put the list pane back inside a page — it must stay in the layout or it
+- Don't put the list pane back inside a page - it must stay in the layout or it
   remounts and loses scroll, filter and loaded pages on every navigation.
 - Don't add `rehype-raw` or `dangerouslySetInnerHTML`. Both are lint errors and
   both turn every document body into stored XSS.
-- Don't use bare `getByLabel("Title")` in specs — the list pane is always mounted
+- Don't use bare `getByLabel("Title")` in specs - the list pane is always mounted
   and "Search documents by title" collides. Pass `{ exact: true }`.

@@ -12,7 +12,7 @@ import { orgNameSchema, type OrgNameValues } from "@/lib/validation/orgs";
 import { useOrgMembership } from "./use-org-membership";
 
 /**
- * Renaming an organization from its settings page — `PATCH /orgs/:orgId`, the
+ * Renaming an organization from its settings page - `PATCH /orgs/:orgId`, the
  * same call `/welcome` makes, in the place people look for it later.
  */
 export interface OrgSettingsFormModel {
@@ -39,7 +39,7 @@ export function useOrgSettingsForm(orgId: string): OrgSettingsFormModel {
     reValidateMode: "onChange",
   });
 
-  // Prefill once the name arrives, and only once — a re-render must not
+  // Prefill once the name arrives, and only once - a re-render must not
   // overwrite what someone has started typing.
   const prefilled = useRef(false);
   const { reset } = form;
@@ -66,7 +66,7 @@ export function useOrgSettingsForm(orgId: string): OrgSettingsFormModel {
     (event: React.FormEvent<HTMLFormElement>) => {
       mutation.reset();
       return form.handleSubmit((values) => {
-        // Already the server's answer — skip the round trip.
+        // Already the server's answer - skip the round trip.
         if (values.name === currentName) return Promise.resolve();
         return mutation.mutateAsync(values).catch(() => {});
       })(event);

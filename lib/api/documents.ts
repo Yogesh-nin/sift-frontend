@@ -20,7 +20,7 @@ import type {
  * Note the shape of the failure modes these produce, since the screens above them
  * have to tell the difference:
  *
- *   404  the document isn't in *this* org — which is also the answer for one that
+ *   404  the document isn't in *this* org - which is also the answer for one that
  *        belongs to another tenant, so a 404 reveals nothing about other orgs
  *   403  you can read it but didn't write it, and aren't an admin. NOT a
  *        membership problem, so it must not reach the global 403 → /orgs redirect
@@ -41,7 +41,7 @@ function queryString(params: Record<string, string | number | undefined>): strin
 }
 
 /**
- * GET /orgs/:orgId/documents — one page, newest first.
+ * GET /orgs/:orgId/documents - one page, newest first.
  *
  * `content` is omitted from every entry. Follow `nextCursor` to walk pages; a
  * full page does not imply another one exists.
@@ -55,7 +55,7 @@ export function listDocuments(
   );
 }
 
-/** GET /orgs/:orgId/documents/:documentId — the document, including its body. */
+/** GET /orgs/:orgId/documents/:documentId - the document, including its body. */
 export function getDocument(
   orgId: string,
   documentId: string,
@@ -63,7 +63,7 @@ export function getDocument(
   return api.get<Document>(`/orgs/${orgId}/documents/${documentId}`);
 }
 
-/** POST /orgs/:orgId/documents — any member may create. 402 once the org is at its limit. */
+/** POST /orgs/:orgId/documents - any member may create. 402 once the org is at its limit. */
 export function createDocument(
   orgId: string,
   payload: CreateDocumentPayload,
@@ -72,11 +72,11 @@ export function createDocument(
 }
 
 /**
- * PATCH /orgs/:orgId/documents/:documentId — author, or any admin/owner.
+ * PATCH /orgs/:orgId/documents/:documentId - author, or any admin/owner.
  *
  * **`version` is the version you read**, and sending it is not optional. If
  * someone else saved in the meantime this is a 409 carrying
- * `details.currentVersion` — which must be surfaced to the person editing, never
+ * `details.currentVersion` - which must be surfaced to the person editing, never
  * resolved by retrying with the fresh version. An automatic retry is precisely
  * the lost update the backend's compare-and-swap exists to prevent.
  */
@@ -92,10 +92,10 @@ export function updateDocument(
 }
 
 /**
- * DELETE /orgs/:orgId/documents/:documentId — author, or any admin/owner.
+ * DELETE /orgs/:orgId/documents/:documentId - author, or any admin/owner.
  *
  * Permanent. There is no trash and no restore endpoint, which is why the UI
- * confirms first and offers no "undo" afterwards — an undo affordance here would
+ * confirms first and offers no "undo" afterwards - an undo affordance here would
  * be a lie.
  */
 export function deleteDocument(
@@ -106,15 +106,15 @@ export function deleteDocument(
 }
 
 /**
- * GET /orgs/:orgId/documents/:documentId/chunks — how it was split for embedding.
+ * GET /orgs/:orgId/documents/:documentId/chunks - how it was split for embedding.
  *
  * Readable by **any member**, unlike every other route in this file that touches
  * a single document: it only re-presents content the caller can already fetch in
  * full, so the author-or-admin rule would buy nothing. Not paginated, and the
  * vectors are never returned.
  *
- * Potentially a large response — a maximum-length document is a couple of hundred
- * chunks, each carrying its full text — which is why the panel above this only
+ * Potentially a large response - a maximum-length document is a couple of hundred
+ * chunks, each carrying its full text - which is why the panel above this only
  * asks for it once someone opens the disclosure.
  */
 export function getDocumentChunks(
@@ -127,14 +127,14 @@ export function getDocumentChunks(
 }
 
 /**
- * POST /orgs/:orgId/documents/:documentId/reembed — author, or any admin/owner.
+ * POST /orgs/:orgId/documents/:documentId/reembed - author, or any admin/owner.
  *
  * The same permission rule as editing, because re-embedding is a consequence of
  * writing. Answers **202, not 200**: the job is queued, and the only way to learn
  * that it landed is to poll (see `lib/embedding.ts`).
  *
- * It exists mainly to rescue a `FAILED` document. That state is terminal — the
- * backend's reconciler will not retry it — so without this, the only route back
+ * It exists mainly to rescue a `FAILED` document. That state is terminal - the
+ * backend's reconciler will not retry it - so without this, the only route back
  * would be editing content you did not want to change.
  *
  * A **409** means the document is being embedded right now. It is not a failure
@@ -151,7 +151,7 @@ export function reembedDocument(
 }
 
 /**
- * GET /orgs/:orgId — the organization with its counts.
+ * GET /orgs/:orgId - the organization with its counts.
  *
  * Lives here rather than in `api/orgs.ts` because the only reason it exists is
  * `documentCount` and `documentLimit`: the document list is keyset-paginated, so

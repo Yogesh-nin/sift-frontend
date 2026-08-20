@@ -10,7 +10,7 @@ import { absoluteTime, relativeTime } from "@/lib/format-time";
 import { useOrgsScreen } from "@/lib/hooks/use-orgs-screen";
 
 /**
- * `/orgs` — the org switcher, and the first screen after signing in.
+ * `/orgs` - the org switcher, and the first screen after signing in.
  *
  * It replaced `OrgLandingStub`, which dumped `GET /auth/me` on the page. Two
  * things it now does that the stub couldn't: it lists invitations waiting for
@@ -36,7 +36,7 @@ export function OrgsScreen() {
         }
       >
         Everything in Sift belongs to an organization, and your role is set per
-        organization — you can own one and be a member of another.
+        organization - you can own one and be a member of another.
       </PageHeading>
 
       {/* Invitations first: they're the only thing here that expires. */}

@@ -16,7 +16,7 @@ export interface FieldProps {
   hint?: string;
   error?: string;
   required?: boolean;
-  /** Rendered to the right of the label — e.g. a "Forgot password?" link. */
+  /** Rendered to the right of the label - e.g. a "Forgot password?" link. */
   action?: React.ReactNode;
   className?: string;
   children: (control: FieldControlProps) => React.ReactNode;
@@ -29,7 +29,7 @@ export interface FieldProps {
  * `cloneElement` guessing at props. The wiring is the whole point of the component:
  *
  * - `aria-describedby` points at the hint, the error, or both, so a screen reader
- *   announces them when focus lands — not only when the eye happens to travel down.
+ *   announces them when focus lands - not only when the eye happens to travel down.
  * - The error is a `role="alert"` live region, so it is announced when it appears
  *   after a failed submit, at which point focus is usually still on the control.
  * - The required marker is `aria-hidden` because `aria-required` already carries
@@ -83,7 +83,7 @@ export function Field({
         </p>
       ) : null}
 
-      {/* Always mounted so the live region exists before the message arrives —
+      {/* Always mounted so the live region exists before the message arrives -
           a region that appears at the same moment as its content is unreliable. */}
       <p
         id={errorId}

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 /**
  * The destination of the link the backend emails:
  * `FRONTEND_URL/auth/verify-email?token=…`. **That path is a contract with
- * `EmailVerificationService` — renaming this route breaks every link already in
+ * `EmailVerificationService` - renaming this route breaks every link already in
  * someone's inbox.**
  *
  * Outside the `(auth)` route group on purpose: that layout bounces anyone holding
@@ -28,7 +28,7 @@ export default async function VerifyEmailPage({
   const { token } = await searchParams;
 
   // A repeated `?token=a&token=b` arrives as an array. Ambiguous input for a
-  // single-use credential — treat it as absent rather than picking one, exactly
+  // single-use credential - treat it as absent rather than picking one, exactly
   // as the signup route does with `?invitation=`.
   const singleToken = typeof token === "string" ? token : null;
 

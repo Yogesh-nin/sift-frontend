@@ -16,7 +16,7 @@ import {
  * good and specific ("Cannot remove the organization's only owner"), so several
  * cases pass `error.message` straight through rather than replacing a precise
  * sentence with a vaguer one. Where it's replaced, it's because the status means
- * something the message alone doesn't explain — chiefly 403, which covers both
+ * something the message alone doesn't explain - chiefly 403, which covers both
  * "wrong role" and "unconfirmed email" and needs different copy per screen.
  */
 
@@ -41,7 +41,7 @@ export function acceptInvitationErrorMessage(
       return {
         title: "You can't accept this invitation",
         detail:
-          "Confirm your email address first if you haven't. If it's confirmed, this invitation was sent to a different address — an invitation only works for the address it was issued to.",
+          "Confirm your email address first if you haven't. If it's confirmed, this invitation was sent to a different address - an invitation only works for the address it was issued to.",
       };
     case 404:
       return {
@@ -80,6 +80,41 @@ export function inviteMemberErrorMessage(error: unknown): AuthErrorMessage {
       };
     case 400:
       return { title: "Check that address", detail: error.message };
+    case 429:
+      return RATE_LIMITED;
+    default:
+      return UNEXPECTED;
+  }
+}
+
+/**
+ * Withdrawing a pending invitation.
+ *
+ * The 404 is the interesting one, and it is not an error worth alarming anyone
+ * about: the backend puts `acceptedAt: null` in the WHERE, so an invitation that
+ * was accepted in the meantime answers 404 rather than a misleading success.
+ * "They already joined" is the likely truth, and the fix is a member removal, so
+ * the copy points there instead of suggesting something broke.
+ */
+export function withdrawInvitationErrorMessage(
+  error: unknown,
+): AuthErrorMessage {
+  if (!(error instanceof ApiError)) return UNEXPECTED;
+  if (error.isNetworkError) return OFFLINE;
+
+  switch (error.status) {
+    case 403:
+      return {
+        title: "You can't withdraw invitations here",
+        detail:
+          "Only an owner or an admin can. Your role may have changed since this page loaded.",
+      };
+    case 404:
+      return {
+        title: "That invitation is no longer pending",
+        detail:
+          "It was accepted or withdrawn already. If they joined, remove them from the member list instead.",
+      };
     case 429:
       return RATE_LIMITED;
     default:

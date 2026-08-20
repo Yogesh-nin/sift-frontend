@@ -2,7 +2,7 @@ import { api } from "@/lib/api-client";
 import type { SearchParams, SearchResults } from "@/lib/api-types";
 
 /**
- * `GET /orgs/:orgId/search` — semantic search over the organization's documents.
+ * `GET /orgs/:orgId/search` - semantic search over the organization's documents.
  *
  * Names its org in the path like every other org-scoped call, and for a sharper
  * reason than usual: this is the one endpoint that returns the *text* of
@@ -15,12 +15,12 @@ import type { SearchParams, SearchResults } from "@/lib/api-types";
  *
  *   400  empty or over-long `q`, or a `limit` out of range. Reachable by hand-
  *        editing the URL, since `q` lives there
- *   403  not a member of this org — a genuine membership problem, unlike the 403s
+ *   403  not a member of this org - a genuine membership problem, unlike the 403s
  *        on document writes, so the global redirect is correct here
  *   429  30/minute. Each search embeds the query with a paid model, which the
  *        global 100/minute limit does not account for
  *   503  the embedding provider is down, so the query could not be turned into a
- *        vector. **Emphatically not an empty result set** — "nothing matched" and
+ *        vector. **Emphatically not an empty result set** - "nothing matched" and
  *        "we could not look" are different answers and the UI must not merge them
  */
 export function search(

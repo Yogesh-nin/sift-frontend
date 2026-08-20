@@ -2,7 +2,7 @@ import { AppShell } from "@/components/app/app-shell";
 import { OrgMembershipGate } from "@/components/orgs/org-membership-gate";
 
 /**
- * The frame every org-scoped screen hangs off — and the reason `orgId` is in the
+ * The frame every org-scoped screen hangs off - and the reason `orgId` is in the
  * URL at all.
  *
  * The token carries no organization context, so the backend takes `:orgId` on

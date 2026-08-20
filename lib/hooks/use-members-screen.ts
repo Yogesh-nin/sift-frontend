@@ -2,14 +2,18 @@
 
 import { useCallback, useState } from "react";
 import type { AuthErrorMessage } from "@/lib/auth-errors";
-import { memberActionErrorMessage } from "@/lib/org-errors";
-import type { AssignableRole, Invitation, Member } from "@/lib/api-types";
+import {
+  memberActionErrorMessage,
+  withdrawInvitationErrorMessage,
+} from "@/lib/org-errors";
+import type { AssignableRole, Member, OrgInvitation } from "@/lib/api-types";
 import { useCurrentUser } from "./use-current-user";
 import { useOrgMembership } from "./use-org-membership";
 import {
   useOrgInvitations,
   useOrgMembers,
   useRemoveMember,
+  useRevokeInvitation,
   useUpdateMemberRole,
 } from "./use-org-members";
 
@@ -22,7 +26,7 @@ import {
  * in flight.
  *
  * Every `can…` flag here decides what to *draw*. The backend decides what may
- * actually happen, on every request — the same rule as everywhere else in this
+ * actually happen, on every request - the same rule as everywhere else in this
  * app, and the reason each mutation still maps a 403 to real copy instead of
  * assuming the hidden button was enough.
  */
@@ -36,8 +40,13 @@ export interface MembersScreenModel {
   canManageMembers: boolean;
   canAdministerOrg: boolean;
 
-  invitations: Invitation[] | undefined;
+  invitations: OrgInvitation[] | undefined;
   invitationsLoading: boolean;
+  /** Invitation id currently being withdrawn, for per-row busy state. */
+  withdrawingInvitationId: string | null;
+  withdrawInvitation: (invitationId: string) => void;
+  /** Its own slot: an invitation failure must not overwrite a member failure. */
+  withdrawError: AuthErrorMessage | null;
 
   /** Membership id currently being acted on, for per-row busy state. */
   busyMembershipId: string | null;
@@ -60,6 +69,7 @@ export function useMembersScreen(orgId: string): MembersScreenModel {
   const invitationsQuery = useOrgInvitations(orgId);
   const roleMutation = useUpdateMemberRole(orgId);
   const removeMutation = useRemoveMember(orgId);
+  const withdrawMutation = useRevokeInvitation(orgId);
 
   const [removeTarget, setRemoveTarget] = useState<Member | null>(null);
 
@@ -73,10 +83,22 @@ export function useMembersScreen(orgId: string): MembersScreenModel {
     [roleMutation],
   );
 
+  const withdrawInvitation = useCallback(
+    (invitationId: string) => {
+      // No confirmation dialog, deliberately. The action is recoverable in one
+      // click - inviting the same address again mints a fresh link - and the
+      // `AlertDialog` in this app is reserved for things that aren't, so that
+      // people don't learn to click through it.
+      withdrawMutation.reset();
+      withdrawMutation.mutate(invitationId);
+    },
+    [withdrawMutation],
+  );
+
   const confirmRemove = useCallback(() => {
     if (!removeTarget) return;
     removeMutation.mutate(removeTarget.id, {
-      // Closed on both outcomes, but only after the request settles — closing
+      // Closed on both outcomes, but only after the request settles - closing
       // first would tear down the dialog's loading state mid-flight, and on
       // failure would hide the dialog that explains why it failed.
       onSettled: () => setRemoveTarget(null),
@@ -100,6 +122,13 @@ export function useMembersScreen(orgId: string): MembersScreenModel {
 
     invitations: invitationsQuery.data,
     invitationsLoading: canManageMembers && invitationsQuery.isPending,
+    withdrawingInvitationId: withdrawMutation.isPending
+      ? withdrawMutation.variables
+      : null,
+    withdrawInvitation,
+    withdrawError: withdrawMutation.error
+      ? withdrawInvitationErrorMessage(withdrawMutation.error)
+      : null,
 
     busyMembershipId: busyMutation,
     changeRole,

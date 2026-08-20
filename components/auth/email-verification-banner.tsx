@@ -6,7 +6,7 @@ import { useCurrentUser } from "@/lib/hooks/use-current-user";
 import { useResendVerification } from "@/lib/hooks/use-resend-verification";
 
 /**
- * "Confirm your email address" — shown across the signed-in app until they do.
+ * "Confirm your email address" - shown across the signed-in app until they do.
  *
  * Not dismissible, and deliberately so. This isn't a nag about a nice-to-have:
  * until the address is proven, `GET /orgs/invitations/mine` answers 403, so an
@@ -14,7 +14,7 @@ import { useResendVerification } from "@/lib/hooks/use-resend-verification";
  * invitation waiting for them. The banner is the only place that explains why.
  *
  * It renders nothing while `/auth/me` is still loading rather than assuming the
- * worse case — a banner that flashes on every page load for confirmed users
+ * worse case - a banner that flashes on every page load for confirmed users
  * would be worse than one that appears a moment late.
  */
 export function EmailVerificationBanner() {

@@ -12,7 +12,7 @@ import type { LoginFormModel } from "@/lib/hooks/use-login-form";
  * The login form, as markup only.
  *
  * Every decision this makes is a rendering decision. What happens on submit, what
- * an error means, and where the user goes next all live in `useLoginForm` — this
+ * an error means, and where the user goes next all live in `useLoginForm` - this
  * component only knows how to display the model it is handed, which is what makes
  * it renderable in a test or a gallery with a hand-built model and no network.
  */
@@ -62,7 +62,7 @@ export function LoginForm({ model }: { model: LoginFormModel }) {
           there is no "Forgot password?" link to offer. Saying so is more honest
           than a link that goes nowhere. */}
       <p className="text-center text-xs text-muted-foreground">
-        Password recovery isn&rsquo;t available yet — ask an organization owner if
+        Password recovery isn&rsquo;t available yet - ask an organization owner if
         you&rsquo;re locked out.
       </p>
     </form>

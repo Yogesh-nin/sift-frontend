@@ -24,7 +24,7 @@ import { useMyOrgs } from "@/lib/hooks/use-my-orgs";
  * otherwise lose which org you were in.
  *
  * Switching lands on the org's overview rather than the equivalent sub-page,
- * even from `/members`. Carrying the tail across looks helpful and isn't — half
+ * even from `/members`. Carrying the tail across looks helpful and isn't - half
  * the paths worth carrying will contain a document or session id that belongs to
  * the org being left, and a 404 is a worse welcome than a home page.
  */

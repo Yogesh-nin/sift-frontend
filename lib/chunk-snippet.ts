@@ -3,8 +3,8 @@
  *
  * The backend prefixes each chunk with the headings it sits under before
  * embedding it, so a fragment reading "submit it before the 15th" carries a
- * retrievable subject. What it stores is the prefixed string — `Handbook ›
- * Payroll\n\nSubmit it before the 15th` — because stored content is exactly what
+ * retrievable subject. What it stores is the prefixed string - `Handbook ›
+ * Payroll\n\nSubmit it before the 15th` - because stored content is exactly what
  * the vector represents, and it deliberately does *not* ship a separate
  * `headingPath` field. That equivalence is worth more to the backend than this
  * function's convenience is, so splitting it back apart is the client's problem.
@@ -14,7 +14,7 @@
  *
  *   - a chunk under two or more headings splits correctly
  *   - a chunk under exactly *one* heading has no separator, so its breadcrumb
- *     stays in the snippet text — a slightly redundant first line, and nothing
+ *     stays in the snippet text - a slightly redundant first line, and nothing
  *     more
  *   - a chunk under no headings is returned untouched
  *
@@ -22,7 +22,7 @@
  * breadcrumb would move real content out of the snippet and into a label, which
  * is how a search result ends up hiding the sentence that matched.
  *
- * backend: src/embeddings/embeddings.constants.ts — HEADING_PATH_SEPARATOR
+ * backend: src/embeddings/embeddings.constants.ts - HEADING_PATH_SEPARATOR
  */
 
 const HEADING_PATH_SEPARATOR = " › ";

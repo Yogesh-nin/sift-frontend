@@ -17,7 +17,7 @@ import type { ChatMessage } from "@/lib/api-types";
 /**
  * Everything one conversation's screen does. No JSX.
  *
- * The streaming turn is *not* owned here — it comes from the chat layout's
+ * The streaming turn is *not* owned here - it comes from the chat layout's
  * provider, because it has to outlive this screen's mount (see
  * `use-chat-turn.ts`). What this hook does is decide whether the turn in flight
  * belongs to *this* conversation, which is the only question the transcript has
@@ -36,7 +36,7 @@ export interface ChatThreadModel {
 
   /** The in-flight or failed turn, but only if it is this conversation's. */
   turn: ActiveTurn | null;
-  /** A turn is streaming somewhere — possibly in another conversation. Sending waits either way. */
+  /** A turn is streaming somewhere - possibly in another conversation. Sending waits either way. */
   busy: boolean;
   ask: (question: string) => void;
   retryTurn: () => void;
@@ -65,7 +65,7 @@ export interface ChatThreadModel {
  * How close to the cap the screen starts saying so.
  *
  * The backend exposes `turnLimit` precisely so a client can warn before the
- * refusal rather than after — being told a conversation is full *as* you press
+ * refusal rather than after - being told a conversation is full *as* you press
  * send, having typed the question, is the failure this avoids.
  */
 const TURNS_REMAINING_WARNING = 10;
@@ -90,7 +90,7 @@ export function useChatThread(
   const atTurnLimit = detail !== undefined && remaining <= 0;
 
   // The turn belongs to this screen only if it belongs to this session. A turn
-  // generating elsewhere still sets `busy` — one at a time, application-wide —
+  // generating elsewhere still sets `busy` - one at a time, application-wide -
   // but must not appear in this transcript.
   const turn =
     chatTurn.turn?.sessionId === sessionId ? chatTurn.turn : null;
